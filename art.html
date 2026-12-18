@@ -1,0 +1,32 @@
+---
+layout: default
+title: 아침 미술
+description: "매일 아침 소개되는 미술 작품과 화가를 모아 둡니다."
+permalink: /art/
+---
+
+<section class="content-section" id="art-posts" aria-labelledby="art-title">
+  <div class="section-heading">
+    <div>
+      <p class="section-kicker">MORNING ART</p>
+      <h2 id="art-title">아침 미술</h2>
+    </div>
+    <p>매일 아침 7시 22분에 소개되는 미술 작품 1점과 화가를 모아 둡니다.</p>
+  </div>
+
+  <div class="post-grid">
+    {% for post in site.categories["아침 미술"] %}
+    <article class="post-card">
+      <a class="post-card-link" href="{{ post.url | relative_url }}" aria-label="{{ post.title }} 글 읽기">
+        <div class="card-top"><span class="card-category">{{ post.category | default: '기록' }}</span><span aria-hidden="true" class="card-arrow">↗</span></div>
+        <div>
+          <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%m.%d' }}</time>
+          <h3>{{ post.title }}</h3>
+          <p>{{ post.excerpt | strip_html | normalize_whitespace | truncate: 105 }}</p>
+        </div>
+        <span class="read-more">글 읽기 <span aria-hidden="true">→</span></span>
+      </a>
+    </article>
+    {% endfor %}
+  </div>
+</section>
