@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>광주제일고 업무 분장 희망원 제출</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>
+// 교사용은 기본 주소(/duty-survey/), 교감용은 같은 페이지에 ?admin 을 붙여 연다.
+// 그리기 전에 표시해 두어 교감용 주소에서 교사 화면이 잠깐 보이지 않게 한다.
+if (/[?&]admin(?:[=&]|$)/.test(location.search)) document.documentElement.classList.add('admin-page');
+// 네트워크/기기에 따라 unpkg.com이 막히거나 인증서 오류가 나므로, React를 같은 폴더(vendor/)에서 읽는다.
+window.__resources = {
+  "https://unpkg.com/react@18.3.1/umd/react.production.min.js": "./vendor/react.production.min.js",
+  "https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js": "./vendor/react-dom.production.min.js"
+};
+</script>
+<script src="./support.js?v=20261008-required"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        .hidden { display: none !important; }
+        html.admin-page #teacherView { display: none !important; }
+        html:not(.admin-page) #adminLockedView { display: none !important; }
+        input, select, textarea, button { font-family: inherit; }
+        input::placeholder, textarea::placeholder { color: #AEAEB2; }
+        input:focus, select:focus, textarea:focus { outline: none; box-shadow: 0 0 0 3px rgba(0,122,255,0.25); background: #ffffff !important; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-thumb { background: #C7C7CC; border-radius: 3px; }
+        @keyframes sheetUp { from { transform: translateY(24px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        @media (max-width: 720px) {
+            #topNavBar { display: none !important; }
+            .modal-overlay { align-items: flex-end !important; padding: 0 !important; }
+            .modal-card { border-radius: 22px 22px 0 0 !important; max-height: 90vh !important; width: 100% !important; max-width: 100% !important; animation: sheetUp 0.25s ease; }
+            .grid-3 { grid-template-columns: 1fr !important; }
+        }
+        @media print {
+            #topNavBar, .no-print { display: none !important; }
+            #appRoot { background: #fff !important; }
+        }
+
+/* Apple-inspired presentation. Screen rules leave the print form intact. */
+@media screen {
+  html{font-size:16px;scroll-padding-top:100px}
+  body{margin:0;background:#f5f5f7;-webkit-font-smoothing:antialiased}
+  #appRoot{background:#f5f5f7!important;color:#1d1d1f!important;line-height:1.6;min-height:100svh!important}
+  #appRoot *{box-sizing:border-box}
+  #mainContent{max-width:1160px!important;min-width:0;padding:clamp(20px,3vw,40px) max(clamp(16px,3vw,32px),env(safe-area-inset-right)) 48px max(clamp(16px,3vw,32px),env(safe-area-inset-left))!important}
+  #topNavBar{background:rgba(250,250,252,.86)!important;border-color:rgba(0,0,0,.06)!important}
+  #topNavBar>div{max-width:1160px!important;padding:18px max(24px,env(safe-area-inset-right)) 18px max(24px,env(safe-area-inset-left))!important}
+  #topNavBar>div>div:first-child{flex:1 1 340px;min-width:0}
+  #topNavBar>div>div:first-child>div:first-child{flex-shrink:0;border-radius:0!important;background:transparent!important}
+  #topNavBar>div>div:first-child>div:last-child{min-width:0}
+  #displayHeaderTitle{font-size:clamp(1rem,1.8vw,1.1875rem)!important;font-weight:600!important;letter-spacing:-.035em!important;line-height:1.4;overflow-wrap:anywhere}
+  #displayHeaderSub{font-size:.875rem!important;line-height:1.5}
+  #teacherView,#teacherForm,#adminView{gap:24px!important;min-width:0}
+  .apple-panel{border:1px solid #e8e8ed;border-radius:26px!important;padding:clamp(20px,3vw,32px)!important;box-shadow:0 4px 24px rgba(0,0,0,.035)!important;min-width:0}
+  #displayFormTitle{font-size:clamp(1.5rem,3.5vw,2.125rem)!important;font-weight:650!important;letter-spacing:-.04em!important;line-height:1.3}
+  #appRoot h3{font-size:1.0625rem!important;line-height:1.5;font-weight:600!important}
+  #appRoot h4{font-size:1rem!important;line-height:1.5;flex-wrap:wrap}
+  #appRoot :is(label,p,th,td){font-size:.875rem!important}
+  #appRoot :is(p,label,h2,h3,h4){overflow-wrap:anywhere}
+  /* 한국어는 띄어쓰기에서만 줄바꿈(단어 중간 끊김 방지). 띄어쓰기 없이 긴 문자열은 overflow-wrap 이 끊어 넘침을 막는다. anywhere 는 가로 배치 칸을 한 글자 폭까지 줄여 쓰지 않는다. */
+  #appRoot{word-break:keep-all;overflow-wrap:break-word}
+  #appRoot label{font-weight:500!important;line-height:1.6}
+  #appRoot :is(input,select,textarea){font-size:1rem!important;min-width:0;max-width:100%;border-radius:12px!important;min-height:48px;line-height:1.5;padding:11px 14px!important;color:#1d1d1f}
+  #appRoot input[readonly]{color:#6e6e73}
+  #appRoot textarea{resize:vertical;min-height:112px}
+  #appRoot :is(input,select,textarea):focus{box-shadow:0 0 0 3px rgba(0,113,227,.22)!important}
+  #appRoot :is(button,a){touch-action:manipulation}
+  #appRoot button{font-size:.875rem!important;line-height:1.5;min-height:44px;max-width:100%;white-space:normal;justify-content:center;font-weight:600!important}
+  #appRoot button:focus-visible,.table-scroll:focus-visible{outline:3px solid #0071e3;outline-offset:3px}
+  #submitBtn{background:#0071e3!important;box-shadow:none!important;min-height:50px!important}
+  .grid-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important}
+  .grid-3>div{min-width:0}
+  .responsive-admin-grid{grid-template-columns:minmax(0,2fr) minmax(0,1fr)!important}
+  .table-scroll{max-width:100%;min-width:0;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;border-radius:14px}
+  #teacherForm table{min-width:0!important;table-layout:fixed}
+  #teacherForm table th:first-child{width:76px!important}
+  #historyTableBody td:first-child{width:76px!important;font-variant-numeric:tabular-nums}
+  #historyTableBody input{padding:11px 8px!important}
+  #mainContent div[style*="display:grid"]{min-width:0}
+  #mainContent div[style*="display:grid"]>div{min-width:0}
+  #displayAdminBoardTitle{font-size:1.25rem!important;flex-wrap:wrap}
+  #adminView>.sync-panel{background:#1d1d1f!important;border-radius:26px!important;box-shadow:none!important}
+  #adminView :is(#kpiTotal,#kpiDeptHead,#kpiHomeroom,#kpiNonHomeroom){font-size:2rem!important;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+  .modal-card{max-height:calc(100dvh - 40px)!important;overflow-y:auto;overscroll-behavior:contain;padding:clamp(22px,3vw,32px)!important;border-radius:26px!important}
+  .modal-overlay{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))!important}
+  #toast{font-size:.875rem!important;line-height:1.5}
+  @media(max-width:1000px){.responsive-admin-grid{grid-template-columns:1fr!important}.modal-card .grid-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important}}
+  @media(max-width:720px){
+    #topNavBar{display:block!important;position:relative!important}
+    #topNavBar>div{padding:16px max(16px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left))!important}
+    #displayHeaderSub{font-size:.875rem!important}
+    #mainContent{padding-bottom:calc(40px + env(safe-area-inset-bottom))!important}
+    .apple-panel{border-radius:22px!important}
+    .grid-3{grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))!important}
+    .modal-overlay{padding:0!important;align-items:flex-end!important}
+    .modal-card{border-radius:24px 24px 0 0!important;max-height:calc(100dvh - env(safe-area-inset-top) - 20px)!important;padding-bottom:calc(24px + env(safe-area-inset-bottom))!important}
+    #toast{bottom:calc(24px + env(safe-area-inset-bottom))!important}
+    #teacherForm>div:last-child>div{flex-wrap:wrap;gap:12px!important}
+    #teacherForm>div:last-child button{flex:1 1 180px}
+  }
+  @media(max-width:480px){.grid-3{grid-template-columns:1fr!important}#teacherView>div:first-child>div:first-of-type{flex-wrap:wrap;gap:8px}#teacherForm table th:first-child{width:64px!important}#historyTableBody td:first-child{width:64px!important}#adminView input#searchInput{width:100%!important}}
+  @media(prefers-reduced-motion:reduce){.modal-card{animation:none!important}#appRoot *{transition:none!important}}
+}
+
+
+/* Device-aware reading sizes; rem respects browser text preferences. */
+@media screen {
+ html{font-size:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+ #appRoot{--reading:1rem;--caption:.9375rem;--control:1rem;--section:1.1875rem;font-size:var(--reading)!important;line-height:1.75;letter-spacing:normal}
+ #appRoot :is(p,label,td,th){font-size:var(--reading)!important;line-height:1.75!important}
+ #appRoot .readable-caption{font-size:var(--caption)!important;line-height:1.65!important}
+ #appRoot :is(input,select,textarea){font-size:var(--control)!important;line-height:1.6!important;min-height:50px;letter-spacing:normal!important}
+ #appRoot :is(button,a){font-size:var(--caption)!important;line-height:1.6!important}
+ #appRoot h3{font-size:var(--section)!important;line-height:1.55!important;letter-spacing:-.015em}
+ #appRoot h4{font-size:var(--reading)!important;line-height:1.6!important}
+ #displayHeaderTitle{font-size:clamp(1.0625rem,1.8vw,1.3125rem)!important;line-height:1.5!important;letter-spacing:-.02em!important}
+ #appRoot #displayHeaderSub{font-size:var(--caption)!important;line-height:1.65!important;color:#59595f!important}
+ #displayFormTitle{font-size:clamp(1.625rem,3vw,2.25rem)!important;line-height:1.4!important;letter-spacing:-.025em!important}
+ #appRoot #displayAdminBoardTitle{font-size:clamp(1.25rem,2.4vw,1.625rem)!important;line-height:1.5!important}
+ #appRoot :is(#kpiTotal,#kpiDeptHead,#kpiHomeroom,#kpiNonHomeroom){font-size:clamp(2rem,3vw,2.5rem)!important;line-height:1.25!important}
+ #teacherForm h3{padding-bottom:16px!important;margin-bottom:18px!important}
+ #teacherForm label{margin-bottom:8px!important;color:#515158!important}
+ #teacherForm p{color:#59595f!important}
+ #appRoot .sync-panel p{color:#d2d2d7!important}
+ #appRoot h3 .no-print:first-child{min-width:26px;min-height:26px;flex-shrink:0}
+ #historyTableBody td:first-child{font-size:var(--caption)!important}
+ #teacherForm table th:first-child,#historyTableBody td:first-child{width:80px!important}
+ #appRoot input::placeholder,#appRoot textarea::placeholder{color:#73737a;opacity:1}
+ #appRoot #toast{font-size:var(--caption)!important;line-height:1.6!important}
+ @media(min-width:600px){#appRoot{--reading:1.0625rem;--caption:1rem;--control:1.0625rem;--section:1.25rem}}
+ @media(min-width:1000px){#appRoot{--reading:1.125rem;--caption:1rem;--control:1.125rem;--section:1.3125rem}}
+ @media(max-width:480px){#mainContent{padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}.apple-panel{padding:20px 16px!important}#teacherForm table th:first-child,#historyTableBody td:first-child{width:70px!important}}
+}
+
+
+@media screen {
+ /* 교표는 제목 글자 크기(--header-title-size)의 130% */
+ #topNavBar>div>div:first-child>.school-logo{width:calc(var(--header-title-size) * 1.3)!important;height:calc(var(--header-title-size) * 1.3)!important;background:transparent!important;border-radius:0!important;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+}
+
+
+@media screen {
+ #topNavBar{--header-title-size:clamp(1.375rem,2.5vw,1.875rem)}
+ #displayHeaderTitle{font-size:var(--header-title-size)!important;font-weight:650!important;line-height:1.4!important;letter-spacing:-.025em!important;word-break:keep-all;overflow-wrap:anywhere}
+ #topNavBar>div>div:first-child{align-items:center!important}
+ @media(max-width:480px){#topNavBar{--header-title-size:1.25rem}#displayHeaderTitle{line-height:1.45!important}}
+}
+
+
+@media screen {
+ #appRoot :is(#homeroomApplicantGroupList,#deptHeadApplicantList){font-size:var(--reading)!important;line-height:1.7}
+ #appRoot :is(#homeroomApplicantGroupList,#deptHeadApplicantList) :is(div,span){font-size:var(--reading)!important;line-height:1.6!important;overflow-wrap:anywhere;min-width:0}
+ #appRoot :is(#homeroomApplicantGroupList,#deptHeadApplicantList) div[style*="justify-content"]{flex-wrap:wrap;gap:6px}
+ #appRoot #detailModalBody :is(div,span,strong){font-size:var(--reading)!important;line-height:1.7!important;overflow-wrap:anywhere}
+ #appRoot :is(#connBanner,#editModalMsg){font-size:var(--caption)!important;line-height:1.7!important}
+ #appRoot  :is(input,select)[aria-invalid="true"]{box-shadow:inset 0 0 0 2px #b3261e}
+}
+
+
+@media screen {
+ #duplicateWarningModal{align-items:center!important;padding:20px max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))!important}
+ #duplicateWarningModal .modal-card{border-radius:24px!important;max-width:400px!important;width:100%!important;padding:26px!important;max-height:calc(100dvh - 40px)!important;animation:none!important}
+}
+
+
+@media screen {
+ /* 희망원·교감 설정 창 칸 색: 입력할 수 있는 칸은 흰색, 자동 계산·입력 불가 칸은 연한 회색 */
+ #appRoot :is(#teacherForm,#settingsModal,#adminLockedView) :is(input,select,textarea):not([readonly]):not(:disabled){background:#FFFFFF!important;box-shadow:inset 0 0 0 1px #34C759!important}
+ #appRoot :is(#teacherForm,#settingsModal,#adminLockedView) :is(input,select,textarea):is([readonly],:disabled){background:#F2F2F7!important;box-shadow:none!important;color:#6E6E73}
+ #appRoot :is(#teacherForm,#settingsModal,#adminLockedView) :is(input,select,textarea):not([readonly]):not(:disabled):focus{box-shadow:inset 0 0 0 1px #007AFF,0 0 0 3px rgba(0,113,227,.22)!important}
+ #appRoot :is(#teacherForm,#settingsModal,#adminLockedView) :is(input,select,textarea)[aria-invalid="true"]:not([readonly]){box-shadow:inset 0 0 0 2px #b3261e!important}
+}
+
+
+@media screen {
+ #appRoot #teacherForm :is(input,select)[data-duplicate-message][aria-invalid="true"]{background:#fff0ed!important;color:#8c251e!important;box-shadow:inset 0 0 0 2px #d4483b!important}
+ #appRoot #teacherForm :is(input,select)[data-duplicate-message][aria-invalid="true"]:focus{background:#fff0ed!important;box-shadow:inset 0 0 0 2px #d4483b,0 0 0 3px rgba(212,72,59,.18)!important}
+}
+
+
+@media screen {
+ #appRoot #teacherForm h3.section-heading{background:#EAF2FF;border:1px solid #D5E5FC!important;border-radius:14px;padding:12px 14px!important;box-shadow:0 1px 2px rgba(0,122,255,.04)}
+ #appRoot #teacherForm h3.section-heading .no-print:first-child{background:#FFFFFF}
+ #appRoot #considerationsPanel h4 label{font-weight:700!important;color:#1C1C1E!important;margin:0!important}
+ #appRoot #submissionActions{min-width:0}
+ #appRoot #editSubmissionButton{max-width:100%;text-align:right;justify-content:flex-end}
+}
+
+
+@media screen {
+ #appRoot #historyInputTable thead th{font-weight:700}
+ #appRoot #historyInputTable thead th:first-child{background:#C7DDF8!important;color:#1F4774!important}
+ #appRoot #historyInputTable thead th:last-child{background:#DCEDEF!important;color:#214D55!important}
+ #appRoot #historyInputTable tbody tr:nth-child(odd) td:first-child{background:#DCEAFF!important;color:#245183!important}
+ #appRoot #historyInputTable tbody tr:nth-child(even) td:first-child{background:#DFF0E6!important;color:#285D48!important}
+ #appRoot #historyInputTable tbody tr:nth-child(odd) td:last-child{background:#F1F6FF}
+ #appRoot #historyInputTable tbody tr:nth-child(even) td:last-child{background:#F0F7F3}
+ #appRoot #historyInputTable tbody td:last-child{border-radius:0 10px 10px 0}
+ #appRoot #historyInputTable tbody input:not(:disabled){background:#FFFFFF!important;box-shadow:inset 0 0 0 1px #D5DEEA}
+}
+
+@media screen {
+ #appRoot #displayFormTitle{background:#EAF2FF;border:1px solid #D5E5FC;border-radius:16px;padding:14px 16px;max-width:100%;word-break:keep-all;overflow-wrap:anywhere}
+}
+
+#appRoot #teacherForm label:not([for="teacherComments"]){text-align:center!important}
+#appRoot #historyInputTable thead th{text-align:center!important}
+
+#appRoot #submissionsTable thead th{text-align:center!important;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+#appRoot #masterTableBody td:nth-child(2){white-space:nowrap;word-break:normal;overflow-wrap:normal}
+
+#appRoot #detailModalBody :is(strong,h4,th){text-align:center!important}
+#appRoot #detailModalBody .detail-preferences-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#appRoot #detailModalBody .detail-preferences-grid>div{min-width:0}
+@media(max-width:480px){#appRoot #detailModalBody .detail-preferences-grid{grid-template-columns:minmax(0,1fr)}}
+
+#appRoot #masterTableBody td:is(:nth-child(1),:nth-child(2),:nth-child(3),:nth-child(4),:nth-child(6),:nth-child(7),:nth-child(9)){text-align:center}
+#appRoot #detailModalBody .detail-personal-grid>div:not(:last-child),#appRoot #detailModalBody .detail-career-grid>div{text-align:center}
+#appRoot #detailModalBody .detail-career-grid strong{min-height:3.4em}
+#appRoot #detailModalBody .two-line-label>span{display:block;white-space:nowrap}
+#appRoot #detailModalBody .detail-preferences-grid>div:nth-child(-n+3) p{text-align:left}
+
+#appRoot #dutyPreferencesHeading{flex-wrap:wrap}
+
+    </style>
+    <script src="app-logic.js?v=20261221-allpdf"></script>
+</helmet>
+
+<div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
+
+    <header id="topNavBar" style="position:sticky; top:0; z-index:30; background:rgba(242,242,247,0.78); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid #E5E5EA;">
+        <div style="max-width:1100px; margin:0 auto; padding:14px 24px; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px;">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <div class="school-logo"><img src="./school-logo.png?v=20261217-emblem" alt="광주제일고등학교 교표" width="206" height="205" style="display:block;width:100%;height:100%;object-fit:contain;"></div>
+                <div>
+                    <h1 id="displayHeaderTitle" style="font-size:17px; font-weight:700; margin:0; color:#1C1C1E; letter-spacing:-0.01em;">광주제일고 업무 분장 희망원 제출</h1>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="mainContent" style="flex-grow:1; max-width:1100px; width:100%; margin:0 auto; padding:20px 20px 40px;">
+
+        <section id="teacherView" style="display:flex; flex-direction:column; gap:16px;">
+
+            <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:24px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03); text-align:center;">
+                <h2 id="displayFormTitle" style="font-size:22px; font-weight:800; color:#1C1C1E; margin:0; letter-spacing:-0.01em;">2027학년도 업무 분장 희망원</h2>
+                <div class="readable-caption" style="display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; align-items:center; margin-top:12px; font-size:12.5px; color:#6E6E73;">
+                    <span id="displayFormSchool" style="font-weight:600;">( 광주제일고등학교 )</span>
+                    <span id="displayTodayDate" style="font-variant-numeric:tabular-nums;"></span>
+                </div>
+                <div id="connBanner" class="hidden no-print" style="text-align:left;"></div>
+                <div id="submissionActions" class="no-print" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px 18px; margin-top:14px; padding-top:14px; border-top:1px solid #E5E5EA;">
+                    <div id="submissionPeriodGroup" style="display:flex; flex-wrap:wrap; justify-content:flex-start; text-align:left; align-items:center; gap:6px; color:#3C3C43;"><span style="font-weight:700;">제출 기간</span><span id="displaySubmissionPeriod" style="font-variant-numeric:tabular-nums;">26-10-01 ~ 26-12-31</span></div>
+                    <button id="editSubmissionButton" type="button" data-onclick="openEditModal()" style="margin-left:auto; padding:10px 18px; border-radius:980px; border:none; background:#F2F2F7; color:#007AFF; font-size:12.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:7px;">
+                        <i class="fa-solid fa-key"></i><span>이미 제출하셨나요? 불러와서 수정하기</span>
+                    </button>
+                </div>
+            </div>
+
+            <form id="teacherForm" data-onsubmit="handleFormSubmit(event)" style="display:flex; flex-direction:column; gap:16px;">
+
+                <!-- 1. 인적 사항 -->
+                <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03);">
+                    <h3 class="section-heading" style="font-size:14.5px; font-weight:700; color:#1C1C1E; border-bottom:1px solid #E5E5EA; padding-bottom:12px; margin:0 0 16px; display:flex; align-items:center; gap:8px;">
+                        <span class="readable-caption no-print" style="width:22px; height:22px; border-radius:50%; background:#EAF2FF; color:#007AFF; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">1</span>
+                        <span>인적 사항</span>
+                    </h3>
+                    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px),1fr)); gap:14px;">
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">성명 <span style="color:#FF3B30;">*</span></label>
+                            <input type="text" id="teacherName" required placeholder="예: 제일이" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">발령 (비)교과 <span style="color:#FF3B30;">*</span></label>
+                            <select id="teacherSubject" required style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px;"><option value="">선택하세요</option></select>
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">전입일 (00-00-00) <span style="color:#FF3B30;">*</span></label>
+                            <input type="text" id="transferDate" required inputmode="numeric" maxlength="8" placeholder="예: 24-03-01" data-oninput="maskYMD(this); applyTransferYearToHistory(); calcServiceYears()" data-onchange="maskYMD(this); applyTransferYearToHistory(); calcServiceYears()" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px; letter-spacing:0.04em;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">근속 경력 (0.00년, 자동 계산)</label>
+                            <input type="text" id="serviceYears" readonly placeholder="전입일 입력 시 자동" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#E9E9EC; font-size:14px; color:#6E6E73;">
+                            <p id="serviceYearsBasis" class="readable-caption" style="font-size:11px; color:#6E6E73; margin:4px 0 0;"></p>
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">생년월일 (00-00-00) <span style="color:#FF3B30;">*</span></label>
+                            <input type="text" id="birthDate" required inputmode="numeric" maxlength="8" placeholder="예: 00-01-01" data-oninput="maskYMD(this); calcAge()" data-onchange="maskYMD(this); calcAge()" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px; letter-spacing:0.04em;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">연령 (자동 계산)</label>
+                            <input type="text" id="teacherAge" readonly placeholder="생년월일 입력 시 자동" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#E9E9EC; font-size:14px; color:#6E6E73;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">비고</label>
+                            <input type="text" id="teacherNote" placeholder="특이 사항이 있는 경우 기재" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px;">
+                        </div>
+                        <div class="no-print">
+                            <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#007AFF; margin-bottom:6px;">수정용 비밀번호 (숫자 4자리) <span style="color:#FF3B30;">*</span></label>
+                            <input type="password" id="teacherPassword" required data-min-length="4" maxlength="4" inputmode="numeric" data-min-message="비밀번호는 숫자 4자리로 입력해 주세요." autocomplete="new-password" data-oninput="keepDigits(this)" placeholder="숫자 4자리 (예: 1234)" style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#EAF2FF; font-size:14px;">
+                        </div>
+                    </div>
+                    <p class="readable-caption no-print" style="font-size:11.5px; color:#6E6E73; margin:12px 0 0; background:#F2F2F7; border-radius:12px; padding:10px 12px; line-height:1.6;">
+                        <i class="fa-solid fa-key" style="color:#007AFF; margin-right:5px;"></i>제출 시 입력한 <strong>성명 + 비밀번호(숫자 4자리)</strong>로 나중에 내용을 다시 불러와 수정할 수 있습니다. 비밀번호는 인쇄물에 나오지 않습니다.
+                    </p>
+                </div>
+
+                <!-- 2. 경력 사항 -->
+                <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03);">
+                    <h3 class="section-heading" id="displayHistoryTitle" style="font-size:14.5px; font-weight:700; color:#1C1C1E; border-bottom:1px solid #E5E5EA; padding-bottom:12px; margin:0 0 12px; display:flex; align-items:center; gap:8px;">
+                        <span class="readable-caption no-print" style="width:22px; height:22px; border-radius:50%; background:#EAF2FF; color:#007AFF; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">2</span>
+                        <span>경력 사항 <span id="displayHistoryRange" style="font-weight:600; color:#6E6E73;"></span></span>
+                    </h3>
+                    <p class="readable-caption" style="font-size:12px; color:#6E6E73; margin:0 0 6px;">* 담당 업무는 <strong>본교 재직 기간만</strong> 기재합니다. 전입 연도 이전은 입력할 수 없습니다.</p>
+                    <p id="historyTransferNote" class="readable-caption hidden" style="font-size:11.5px; color:#007AFF; font-weight:600; margin:0 0 12px;"></p>
+                    <div class="table-scroll" tabindex="0" role="region" aria-label="표 내용, 좌우로 스크롤할 수 있습니다" style="overflow-x:auto;">
+                        <table id="historyInputTable" style="width:100%; border-collapse:collapse; text-align:left; font-size:13px; min-width:420px;">
+                            <thead>
+                                <tr style="background:#DCE6F1; color:#1C3A5E; font-weight:700;">
+                                    <th style="padding:10px; text-align:center; width:88px; border-radius:10px 0 0 10px;">학년도</th>
+                                    <th style="padding:10px; border-radius:0 10px 10px 0;">담당 업무 (본교 재직 기간만 기재)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="historyTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="grid-3" style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">교육 경력 (00.00) <span style="color:#FF3B30;">*</span></label>
+                            <input type="text" id="eduCareer" required inputmode="decimal" data-oninput="normalizeEduCareer(this)" data-onchange="normalizeEduCareer(this)" placeholder="예: 12.05" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">보직 경력 — 고등학교</label>
+                            <input type="number" id="bojikHigh" min="0" max="40" step="0.01" placeholder="0.00" data-oninput="calcBojik()" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">보직 경력 — 중학교</label>
+                            <input type="number" id="bojikMiddle" min="0" max="40" step="0.01" placeholder="0.00" data-oninput="calcBojik()" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                        </div>
+                        <div>
+                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">보직 경력 — 합계 (자동)</label>
+                            <input type="text" id="bojikTotal" readonly placeholder="0.00" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#E9E9EC; font-size:13px; color:#6E6E73;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 업무 분장 희망 -->
+                <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:22px; display:flex; flex-direction:column; gap:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03);">
+                    <h3 class="section-heading" style="font-size:14.5px; font-weight:700; color:#1C1C1E; border-bottom:1px solid #E5E5EA; padding-bottom:12px; margin:0; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+                        <span style="display:flex; align-items:center; flex-wrap:wrap; gap:8px calc(56px - 10pt);">
+                            <span style="display:flex; align-items:center; gap:8px;">
+                            <span class="readable-caption no-print" style="width:22px; height:22px; border-radius:50%; background:#EAF2FF; color:#007AFF; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">3</span>
+                            <span>업무 분장 희망</span>
+                            </span>
+                            <span style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;"><a id="referenceLink" class="no-print" href="https://drive.google.com/file/d/1OB8LoOMC6vGXTKyT-BsjiYjJIUsgg3Jz/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="font-size:11.5px; font-weight:600; color:#007AFF; background:#EAF2FF; padding:4px 0; border-radius:980px; text-decoration:none; white-space:nowrap;"><i class="fa-solid fa-file-lines" style="margin-right:4px;"></i><span id="referenceLinkLabel">참고: 2026학년도 업무 분장</span></a><span class="readable-caption no-print" style="font-size:11px; color:#FF9500; font-weight:600; display:flex; align-items:baseline;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i><span id="displayAdjustNotice">2027학년도 업무분장 조정될 수 있음</span></span></span>
+                        </span>
+                        <span class="readable-caption no-print" style="font-size:11px; color:#FF9500; font-weight:600; display:flex; align-items:baseline;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>공란이나 '희망하지 않음' 등으로 기재하지 않도록 주의</span>
+                    </h3>
+
+                    <div style="background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
+                            <h4 id="dutyPreferencesHeading" style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-list-ol no-print" style="color:#007AFF;"></i><span>업무 희망 <span style="color:#FF3B30;">*</span></span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(부장, 담임, 비담임 중 중복되지 않게 선택)</span>
+                            </h4>
+                            <span id="rankDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>순위가 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
+                        </div>
+                        <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">1순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="rankChoice1" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="bujang">부장</option><option value="damim">담임</option><option value="bidamim">비담임</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">2순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="rankChoice2" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="bujang">부장</option><option value="damim">담임</option><option value="bidamim">비담임</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">3순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="rankChoice3" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="bujang">부장</option><option value="damim">담임</option><option value="bidamim">비담임</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
+                            <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-user-tie no-print" style="color:#007AFF;"></i><span>부장 교사 희망</span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(부장명을 중복되지 않게 기재)</span>
+                            </h4>
+                            <span id="deptHeadDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>희망 보직이 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
+                        </div>
+                        <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                            <div><label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">1순위</label><select id="deptHead1" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select></div>
+                            <div><label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">2순위</label><select id="deptHead2" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select></div>
+                            <div><label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">3순위</label><select id="deptHead3" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select></div>
+                        </div>
+                    </div>
+
+                    <div style="background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
+                            <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-users no-print" style="color:#007AFF;"></i><span>담임 희망 <span style="color:#FF3B30;">*</span></span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(학년을 중복되지 않게 기재)</span>
+                            </h4>
+                            <span id="homeroomDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>희망 학년이 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
+                        </div>
+                        <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">1순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="homeroom1" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="1학년">1학년</option><option value="2학년">2학년</option><option value="3학년">3학년</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">2순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="homeroom2" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="1학년">1학년</option><option value="2학년">2학년</option><option value="3학년">3학년</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">3순위 <span style="color:#FF3B30;">*</span></label>
+                                <select id="homeroom3" required data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
+                                    <option value="">선택하세요</option><option value="1학년">1학년</option><option value="2학년">2학년</option><option value="3학년">3학년</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
+                            <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
+                                <i class="fa-solid fa-sitemap no-print" style="color:#007AFF;"></i><span>행정 업무 희망 <span style="color:#FF3B30;">*</span></span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(같은 부서 선택 가능 · 담당 희망 업무는 중복 불가)</span>
+                            </h4>
+                            <span id="deptDutyDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>담당 희망 업무가 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
+                        </div>
+                        <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73;">1순위 — 부서 / 업무 <span style="color:#FF3B30;">*</span></label>
+                                <select id="deptDuty1" required data-onchange="updateDeptTaskOptions(this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                                <select id="deptTask1" aria-label="1순위 담당 희망 업무" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73;">2순위 — 부서 / 업무 <span style="color:#FF3B30;">*</span></label>
+                                <select id="deptDuty2" required data-onchange="updateDeptTaskOptions(this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                                <select id="deptTask2" aria-label="2순위 담당 희망 업무" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:8px;">
+                                <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73;">3순위 — 부서 / 업무 <span style="color:#FF3B30;">*</span></label>
+                                <select id="deptDuty3" required data-onchange="updateDeptTaskOptions(this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                                <select id="deptTask3" aria-label="3순위 담당 희망 업무" data-onchange="checkDuplicatePreferences(true, this.id)" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;"></select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="considerationsPanel" style="background:#F9F9FB; padding:16px; border-radius:16px;">
+                        <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0 0 12px; display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-comment-dots no-print" aria-hidden="true" style="color:#007AFF;"></i><label for="teacherComments" style="font-weight:700; color:#1C1C1E; margin:0;">업무 분장 배정 시 고려 사항</label>
+                            <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(고려 사항이 있는 경우 기재)</span>
+                        </h4>
+                        <textarea id="teacherComments" rows="3" placeholder="업무 배정 시 참고할 사항을 기재해 주세요." style="width:100%; padding:11px 14px; border-radius:11px; border:none; background:#F2F2F7; font-size:14px; resize:vertical;"></textarea>
+                    </div>
+                </div>
+
+                <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:18px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
+                    <span id="displayRecipient" class="readable-caption" style="font-size:14px; font-weight:800; color:#1C1C1E;">( 광주제일고등학교 )장 귀하</span>
+                    <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px;">
+                        <button type="button" data-onclick="resetForm()" style="padding:12px 20px; border-radius:980px; border:none; background:#F2F2F7; color:#3C3C43; font-size:13.5px; font-weight:600; cursor:pointer;">초기화</button>
+                        <button type="button" data-onclick="downloadPDF()" style="padding:12px 20px; border-radius:980px; border:none; background:#EAF2FF; color:#007AFF; font-size:13.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">
+                            <i class="fa-solid fa-file-pdf" style="color:#FF3B30;"></i><span>희망원 PDF 저장 / 인쇄</span>
+                        </button>
+                        <button type="submit" id="submitBtn" style="padding:13px 26px; border-radius:980px; border:none; background:#007AFF; color:#fff; font-size:14px; font-weight:700; cursor:pointer; box-shadow:0 4px 14px rgba(0,122,255,0.35); display:flex; align-items:center; gap:8px;">
+                            <i id="submitBtnIcon" class="fa-solid fa-paper-plane"></i><span id="submitBtnLabel">희망원 제출 (구글 시트 전송)</span>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- ADMIN VIEW -->
+        <section id="adminLockedView" style="display:flex; flex-direction:column; align-items:center; text-align:center; gap:14px; background:#FFFFFF; border-radius:18px; padding:48px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03);">
+            <div style="width:56px; height:56px; border-radius:50%; background:#EAF2FF; color:#007AFF; display:flex; align-items:center; justify-content:center; font-size:22px;"><i class="fa-solid fa-lock"></i></div>
+            <h2 style="font-size:17px; font-weight:700; margin:0;">교감 전용 현황판</h2>
+            <p class="readable-caption" style="font-size:13px; color:#6E6E73; margin:0;">관리자 비밀번호를 입력해야 제출 현황을 볼 수 있습니다.</p>
+            <form data-onsubmit="handleAdminAuth(event)" style="display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; max-width:380px;">
+                <input type="password" id="adminPasswordInput" required autocomplete="current-password" placeholder="관리자 비밀번호 입력" style="flex:1 1 200px; min-width:0; padding:11px 14px; border-radius:12px; border:none; font-size:14px;">
+                <button type="submit" id="adminAuthSubmitBtn" style="flex:0 0 auto; padding:11px 18px; border-radius:12px; border:none; background:#007AFF; color:#fff; font-size:13px; font-weight:700; cursor:pointer;">확인 및 입장</button>
+            </form>
+            <p class="readable-caption" style="font-size:11px; color:#AEAEB2; margin:0; line-height:1.6;">비밀번호는 구글 시트의 <strong>설정</strong> 시트에서 관리되며, 서버에서 검증합니다.</p>
+        </section>
+
+        <section id="adminView" class="hidden" style="display:flex; flex-direction:column; gap:16px;">
+
+            <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:20px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:14px;">
+                <div>
+                    <h2 id="displayAdminBoardTitle" style="font-size:16px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-chart-line" style="color:#007AFF;"></i><span>2027학년도 업무 분장 희망원 제출 현황</span></h2>
+                    <p class="readable-caption" style="font-size:12px; color:#6E6E73; margin:4px 0 0;">구글 시트에 저장된 선생님들의 제출 내역을 실시간으로 조회합니다. <span id="lastSyncLabel" style="color:#AEAEB2;"></span></p>
+                </div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+                    <button data-onclick="openSettingsModal()" style="padding:9px 14px; background:#F2F2F7; color:#3C3C43; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-gear"></i><span>학교/학년도/암호 설정</span></button>
+                    <button data-onclick="refreshFromSheet()" style="padding:9px 14px; background:#E6FBEF; color:#1F7A3B; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i id="refreshIcon" class="fa-solid fa-rotate"></i><span>시트에서 새로고침</span></button>
+                    <button data-onclick="openSheetInBrowser()" style="padding:9px 14px; background:#E6F7FA; color:#0E7C8C; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-table"></i><span>구글 시트 열기</span></button>
+                    <button data-onclick="exportToCSV()" style="padding:9px 14px; background:#EAF2FF; color:#007AFF; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-file-excel"></i><span>전체 엑셀(CSV) 다운로드</span></button>
+                    <button data-onclick="downloadAllPDF()" title="현황표에 보이는 순서(검색 결과)대로 한 사람당 한 장씩 출력" style="padding:9px 14px; background:#EAF2FF; color:#007AFF; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-file-pdf" style="color:#FF3B30;"></i><span>전체 희망원 PDF</span></button>
+                    <button data-onclick="clearAllData()" style="padding:9px 14px; background:#FFF2F1; color:#B3261E; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-trash-can"></i><span>전체 초기화</span></button>
+                    <button data-onclick="lockAdminView()" style="padding:9px 14px; background:#1C1C1E; color:#fff; border:none; border-radius:980px; font-size:12px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px;"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span>닫기</span></button>
+                </div>
+            </div>
+
+            <div class="sync-panel" style="background:#0B2A66; color:#fff; border-radius:18px; padding:22px; box-shadow:0 8px 20px rgba(11,42,102,0.25);">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:16px;">
+                    <div>
+                        <span class="readable-caption" style="background:#FF9500; color:#3D2400; font-size:10px; font-weight:800; padding:3px 10px; border-radius:980px; text-transform:uppercase; letter-spacing:0.03em;">구글 시트 연동</span>
+                        <h3 style="font-size:14.5px; font-weight:700; margin:8px 0 4px; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-cloud" style="color:#FF9500;"></i><span>선생님 제출 내역 자동 수집 중</span></h3>
+                        <p class="readable-caption" style="font-size:12px; color:#C7D6F5; margin:0; max-width:520px; line-height:1.6;">선생님이 희망원을 제출하면 구글 시트에 즉시 기록되고, 이 화면에 그대로 반영됩니다. CSV 파일을 주고받을 필요가 없습니다.</p>
+                    </div>
+                    <div style="background:rgba(0,0,0,0.2); border-radius:14px; padding:12px 18px; text-align:center;">
+                        <p class="readable-caption" style="font-size:10.5px; color:#9FB4DE; font-weight:700; margin:0 0 8px;">선생님 제출 접수</p>
+                        <button id="acceptToggleBtn" data-onclick="toggleAcceptSubmissions()" style="padding:9px 18px; border-radius:10px; border:none; font-size:12px; font-weight:800; cursor:pointer; background:#34C759; color:#00390D;">접수중 (클릭 시 마감)</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 220px),1fr)); gap:14px;">
+                <div style="background:#fff; border-radius:16px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;">
+                    <div><p class="readable-caption" style="font-size:11.5px; font-weight:600; color:#6E6E73; margin:0;">총 제출 인원</p><h3 id="kpiTotal" style="font-size:24px; font-weight:800; color:#1C1C1E; margin:4px 0 0;">0 명</h3></div>
+                    <div style="width:44px; height:44px; border-radius:14px; background:#EAF2FF; color:#007AFF; display:flex; align-items:center; justify-content:center; font-size:18px;"><i class="fa-solid fa-users"></i></div>
+                </div>
+                <div style="background:#fff; border-radius:16px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;">
+                    <div><p class="readable-caption" style="font-size:11.5px; font-weight:600; color:#6E6E73; margin:0;">부장 희망자 수</p><h3 id="kpiDeptHead" style="font-size:24px; font-weight:800; color:#007AFF; margin:4px 0 0;">0 명</h3></div>
+                    <div style="width:44px; height:44px; border-radius:14px; background:#FFF7E8; color:#FF9500; display:flex; align-items:center; justify-content:center; font-size:18px;"><i class="fa-solid fa-user-tie"></i></div>
+                </div>
+                <div style="background:#fff; border-radius:16px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;">
+                    <div><p class="readable-caption" style="font-size:11.5px; font-weight:600; color:#6E6E73; margin:0;">담임 1순위 희망</p><h3 id="kpiHomeroom" style="font-size:24px; font-weight:800; color:#1F7A3B; margin:4px 0 0;">0 명</h3></div>
+                    <div style="width:44px; height:44px; border-radius:14px; background:#E6FBEF; color:#1F7A3B; display:flex; align-items:center; justify-content:center; font-size:18px;"><i class="fa-solid fa-chalkboard-user"></i></div>
+                </div>
+                <div style="background:#fff; border-radius:16px; padding:18px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; justify-content:space-between; align-items:center;">
+                    <div><p class="readable-caption" style="font-size:11.5px; font-weight:600; color:#6E6E73; margin:0;">비담임 1순위 희망</p><h3 id="kpiNonHomeroom" style="font-size:24px; font-weight:800; color:#B3261E; margin:4px 0 0;">0 명</h3></div>
+                    <div style="width:44px; height:44px; border-radius:14px; background:#FFF2F1; color:#FF3B30; display:flex; align-items:center; justify-content:center; font-size:18px;"><i class="fa-solid fa-user-slash"></i></div>
+                </div>
+            </div>
+
+            <div class="responsive-admin-grid" style="display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+                <div class="apple-panel" style="background:#fff; border-radius:18px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; flex-direction:column; min-width:0;">
+                    <h3 style="font-size:13px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                        <span style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-chalkboard-user" style="color:#007AFF;"></i><span>담임 희망 학년별 교사 목록</span></span>
+                        <span class="readable-caption" style="font-size:11px; color:#6E6E73; font-weight:400;">1순위 기준</span>
+                    </h3>
+                    <div id="homeroomApplicantGroupList" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 180px),1fr)); gap:10px;"></div>
+                </div>
+                <div class="apple-panel" style="background:#fff; border-radius:18px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; flex-direction:column; min-width:0;">
+                    <h3 style="font-size:13px; font-weight:700; margin:0 0 12px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+                        <span style="display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-award" style="color:#FF9500;"></i><span>부장 교사 희망 목록</span></span>
+                        <span class="readable-caption" style="font-size:11px; color:#6E6E73; font-weight:400;">1순위 기준</span>
+                    </h3>
+                    <div id="deptHeadApplicantList" style="display:flex; flex-direction:column; gap:8px; overflow-y:auto; max-height:260px;"></div>
+                </div>
+            </div>
+
+            <div class="apple-panel" style="background:#fff; border-radius:18px; padding:20px; box-shadow:0 1px 3px rgba(0,0,0,0.04);">
+                <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+                    <h3 style="font-size:13px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-table-list" style="color:#007AFF;"></i><span>선생님별 제출 내역 세부 목록 (열 제목 클릭 시 정렬)</span></h3>
+                    <input type="text" id="searchInput" data-oninput="renderTeacherTable()" placeholder="성명 또는 과목 검색..." style="padding:9px 14px; border-radius:980px; border:none; background:#F2F2F7; font-size:12.5px; width:220px; max-width:100%;">
+                </div>
+                <div class="table-scroll" tabindex="0" role="region" aria-label="표 내용, 좌우로 스크롤할 수 있습니다" style="overflow-x:auto;">
+                    <table id="submissionsTable" style="width:100%; border-collapse:collapse; text-align:left; font-size:12px; min-width:820px;">
+                        <thead>
+                            <tr style="background:#F2F2F7; color:#3C3C43; font-weight:700;">
+                                <th data-onclick="handleSort('id')" style="padding:10px 12px; cursor:pointer;">번호</th>
+                                <th data-onclick="handleSort('name')" style="padding:10px 12px; cursor:pointer;">성명</th>
+                                <th data-onclick="handleSort('subject')" style="padding:10px 12px; cursor:pointer;">발령 (비)교과</th>
+                                <th data-onclick="handleSort('serviceYears')" style="padding:10px 12px; cursor:pointer;">근속 경력</th>
+                                <th style="padding:10px 12px;">업무 희망 순위</th>
+                                <th data-onclick="handleSort('deptHead1')" style="padding:10px 12px; cursor:pointer;">부장 1순위</th>
+                                <th data-onclick="handleSort('homeroom1')" style="padding:10px 12px; cursor:pointer;">담임 1순위</th>
+                                <th data-onclick="handleSort('deptDuty1')" style="padding:10px 12px; cursor:pointer;">행정 1순위 (부서/업무)</th>
+                                <th style="padding:10px 12px; text-align:center;">상세 보기 / 인쇄</th>
+                            </tr>
+                        </thead>
+                        <tbody id="masterTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+
+    <div id="editModal" class="hidden modal-overlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;">
+        <div class="modal-card" style="background:#fff; border-radius:20px; max-width:400px; width:100%; padding:26px; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="text-align:center; margin-bottom:16px;">
+                <div style="width:48px; height:48px; border-radius:50%; background:#EAF2FF; color:#007AFF; display:flex; align-items:center; justify-content:center; margin:0 auto 10px; font-size:19px;"><i class="fa-solid fa-key"></i></div>
+                <h3 style="font-size:15px; font-weight:700; margin:0;">제출 내용 불러와 수정</h3>
+                <p class="readable-caption" style="font-size:12px; color:#6E6E73; margin:4px 0 0; line-height:1.6;">제출 시 입력한 성명과 수정용 비밀번호를 입력하시면 작성 내용을 불러옵니다.</p>
+            </div>
+            <div id="editModalMsg" class="hidden"></div>
+            <form data-onsubmit="handleLoadForEdit(event)" style="display:flex; flex-direction:column; gap:12px;">
+                <div>
+                    <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">성명</label>
+                    <input type="text" id="editName" required placeholder="예: 제일이" style="width:100%; padding:12px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:14px;">
+                </div>
+                <div>
+                    <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">수정용 비밀번호</label>
+                    <input type="password" id="editPassword" required inputmode="numeric" placeholder="제출 시 입력한 비밀번호 (숫자 4자리)" style="width:100%; padding:12px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:14px;">
+                </div>
+                <div style="display:flex; gap:10px; margin-top:4px;">
+                    <button type="button" data-onclick="closeEditModal()" style="flex:1; padding:11px; border-radius:12px; border:none; background:#F2F2F7; color:#3C3C43; font-size:12.5px; font-weight:700; cursor:pointer;">취소</button>
+                    <button type="submit" id="editLoadBtn" style="flex:1; padding:11px; border-radius:12px; border:none; background:#007AFF; color:#fff; font-size:12.5px; font-weight:700; cursor:pointer;">불러오기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="hidden modal-overlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;">
+        <div class="modal-card" style="background:#fff; border-radius:20px; max-width:480px; width:100%; padding:24px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <h3 style="font-size:15px; font-weight:700; margin:0 0 16px; padding-bottom:12px; border-bottom:1px solid #E5E5EA; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-gear" style="color:#007AFF;"></i><span>학교명, 학년도 및 목록 설정</span></h3>
+            <form data-onsubmit="handleSaveSettings(event)" style="display:flex; flex-direction:column; gap:14px;">
+                <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">학교 이름</label><input type="text" id="settingSchoolName" required style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"></div>
+                <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">조사 학년도</label><input type="number" id="settingAcademicYear" required min="2020" max="2040" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"><p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:6px 0 0; line-height:1.5;">학년도를 바꾸면 지금까지의 제출 내역은 '제출_이전학년도' 시트로 옮겨 보관하고, 제출 목록은 비운 상태로 새로 시작합니다.</p></div>
+                <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">제출 기간 (시작일 ~ 종료일)</label><div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 150px),1fr)); gap:8px;"><input type="date" id="settingSubmissionStart" required aria-label="제출 시작일" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"><input type="date" id="settingSubmissionEnd" required aria-label="제출 종료일" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"></div><p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:6px 0 0; line-height:1.5;">선생님 화면에 표시되는 기간입니다. 실제 접수 여부는 현황판의 '선생님 제출 접수' 버튼으로 정합니다.</p></div>
+                <div><label for="referenceSearch" class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">참고 업무분장 파일 (구글 드라이브)</label>
+                    <p class="readable-caption" style="font-size:12px; color:#1C1C1E; background:#F2F2F7; border-radius:10px; padding:8px 12px; margin:0 0 8px;"><span style="color:#6E6E73;">현재: </span><span id="referenceCurrent"></span></p>
+                    <div style="display:flex; flex-wrap:wrap; gap:8px;"><input type="search" id="referenceSearch" placeholder="파일 이름 검색 (비우면 최근 1년)" style="flex:1; min-width:0; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"><button type="button" data-onclick="searchReferenceFiles()" style="flex-shrink:0; padding:10px 14px; border-radius:12px; border:none; background:#EAF2FF; color:#007AFF; font-size:12px; font-weight:700; cursor:pointer;"><i class="fa-brands fa-google-drive" style="margin-right:4px;"></i>드라이브에서 찾기</button></div>
+                    <div id="referenceResults" style="display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:240px; overflow-y:auto;"></div>
+                    <button type="button" data-onclick="clearReferenceFile()" style="margin-top:8px; padding:6px 12px; border-radius:980px; border:none; background:transparent; color:#B3261E; font-size:11.5px; font-weight:700; cursor:pointer;">참고 링크 숨기기</button>
+                    <p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:6px 0 0; line-height:1.5;">교감 선생님 구글 드라이브에서 <strong>링크 공유가 켜진 파일</strong>만 보입니다. 고른 파일은 선생님 화면에 '참고: (조사 학년도−1)학년도 업무 분장' 링크로 표시됩니다.</p></div>
+                <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">교감 관리자 비밀번호</label><input type="password" id="settingAdminPassword" required autocomplete="new-password" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"></div>
+                <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">부장 보직 목록 (줄바꿈 구분)</label><textarea id="settingDeptHeadText" rows="4" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:12px; font-family:monospace; resize:vertical;" placeholder="각 부장 명칭을 한 줄씩 입력하세요"></textarea></div>
+                <div>
+                    <label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:4px;">행정 부서 및 부서별 업무분장</label>
+                    <p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:0 0 8px; line-height:1.5;">부서마다 담당 업무를 한 줄에 하나씩 입력하세요. 선생님은 고른 부서의 업무 중에서만 선택합니다.</p>
+                    <div id="settingDeptEditor" style="display:flex; flex-direction:column; gap:10px;"></div>
+                    <button type="button" data-onclick="addSettingDeptRow()" style="margin-top:10px; width:100%; padding:9px 12px; border-radius:12px; border:1px dashed #C7C7CC; background:#fff; color:#007AFF; font-size:12px; font-weight:700; cursor:pointer;"><i class="fa-solid fa-plus" style="margin-right:4px;"></i>부서 추가</button>
+                </div>
+                <p class="readable-caption" style="font-size:10.5px; color:#6E6E73; background:#F2F2F7; border-radius:12px; padding:10px 12px; line-height:1.6; margin:0;"><i class="fa-solid fa-circle-info" style="color:#007AFF; margin-right:4px;"></i>저장하면 <strong>구글 시트의 설정 시트</strong>에 반영되어 모든 선생님 화면에 동일하게 적용됩니다. <strong>제출 코드</strong>는 조사 학년도와 같아서 학년도를 바꾸면 함께 바뀝니다.</p>
+                <div style="display:flex; justify-content:flex-end; gap:10px; padding-top:8px; border-top:1px solid #E5E5EA;">
+                    <button type="button" data-onclick="closeSettingsModal()" style="padding:10px 16px; border-radius:980px; border:none; background:#F2F2F7; color:#3C3C43; font-size:12px; font-weight:700; cursor:pointer;">취소</button>
+                    <button type="submit" id="settingsSaveBtn" style="padding:10px 20px; border-radius:980px; border:none; background:#007AFF; color:#fff; font-size:12px; font-weight:700; cursor:pointer;">저장하기</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="detailModal" class="hidden modal-overlay" style="position:fixed; inset:0; background:rgba(0,0,0,0.4); backdrop-filter:blur(4px); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px;">
+        <div class="modal-card" style="background:#fff; border-radius:20px; max-width:640px; width:100%; padding:24px; max-height:90vh; overflow-y:auto; box-shadow:0 20px 60px rgba(0,0,0,0.3);">
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-bottom:12px; border-bottom:1px solid #E5E5EA;">
+                <h3 style="font-size:15px; font-weight:700; margin:0; display:flex; align-items:center; gap:8px;"><i class="fa-solid fa-address-card" style="color:#007AFF;"></i><span id="detailTeacherTitle">선생님 희망원 상세 내역</span></h3>
+                <button aria-label="상세 내역 닫기" data-onclick="closeDetailModal()" style="background:none; border:none; color:#AEAEB2; font-size:17px; cursor:pointer;"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="detailModalBody" class="readable-caption" style="padding:16px 0; font-size:12.5px;"></div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:space-between; align-items:center; padding-top:12px; border-top:1px solid #E5E5EA;">
+                <button id="detailDeleteBtn" data-onclick="deleteCurrentSubmission()" style="padding:10px 16px; background:#FFF2F1; color:#B3261E; border:none; font-weight:700; font-size:12px; border-radius:980px; cursor:pointer;"><i class="fa-solid fa-trash-can" style="margin-right:5px;"></i>이 제출 내역 삭제</button>
+                <button data-onclick="closeDetailModal()" style="padding:10px 20px; background:#007AFF; color:#fff; font-weight:700; font-size:12px; border-radius:980px; border:none; cursor:pointer;">닫기</button>
+            </div>
+        </div>
+    </div>
+
+
+    <div id="duplicateWarningModal" class="hidden modal-overlay" role="alertdialog" aria-modal="true" aria-labelledby="duplicateWarningTitle" aria-describedby="duplicateWarningMessage" style="position:fixed;inset:0;background:rgba(0,0,0,.4);backdrop-filter:blur(4px);z-index:55;display:flex;align-items:center;justify-content:center;padding:20px;">
+        <div class="modal-card" style="background:#fff;width:100%;max-width:400px;border-radius:26px;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,.2);text-align:center;">
+            <h3 id="duplicateWarningTitle" style="margin:0 0 14px;">중복된 희망 항목을 확인해 주세요</h3>
+            <p id="duplicateWarningMessage" style="margin:0 0 24px;">순위가 중복되었습니다. 수정해야 제출할 수 있습니다.</p>
+            <button id="duplicateWarningConfirm" type="button" data-onclick="closeDuplicatePopup()" style="width:100%;padding:12px 20px;background:#0071e3;color:#fff;border:0;border-radius:14px;cursor:pointer;">확인</button>
+        </div>
+    </div>
+
+    <div id="toast" class="readable-caption no-print" style="position:fixed; bottom:24px; left:50%; transform:translate(-50%,80px); background:#1C1C1E; color:#fff; font-size:12.5px; font-weight:600; padding:12px 18px; border-radius:980px; box-shadow:0 10px 30px rgba(0,0,0,0.3); z-index:60; display:flex; align-items:center; gap:8px; opacity:0; pointer-events:none; transition:all 0.3s ease; max-width:calc(100vw - 32px);">
+        <i class="fa-solid fa-circle-check" style="color:#34C759; font-size:15px;"></i><span id="toastMsg">처리되었습니다.</span>
+    </div>
+
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  componentDidMount() {
+    if (window.initApp) window.initApp();
+    const run = (attr, e, el) => {
+      const code = el.getAttribute(attr);
+      if (!code) return;
+      try { new Function('event', code).call(el, e); } catch (err) { console.error('handler error', code, err); }
+    };
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-onclick]');
+      if (el) run('data-onclick', e, el);
+    });
+    document.addEventListener('change', (e) => {
+      const el = e.target.closest('[data-onchange]');
+      if (el) run('data-onchange', e, el);
+    });
+    document.addEventListener('input', (e) => {
+      const el = e.target.closest('[data-oninput]');
+      if (el) run('data-oninput', e, el);
+    });
+    document.addEventListener('submit', (e) => {
+      const el = e.target.closest('[data-onsubmit]');
+      if (el) run('data-onsubmit', e, el);
+    });
+  }
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
