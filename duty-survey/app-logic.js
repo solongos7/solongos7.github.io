@@ -719,7 +719,7 @@
                     ${historyHtml}
                 </table>
                 <table style="width:100%;border-collapse:collapse;${fs}margin-top:8px;">
-                    <tr><th style="${th}width:25%;">교육 경력</th><th style="${th}" colspan="3">보직 교사 경력</th></tr>
+                    <tr><th style="${th}width:25%;">교육 경력</th><th style="${th}" colspan="3">부장 교사 경력</th></tr>
                     <tr><th style="${th}width:25%;">(00.00)</th><th style="${th}width:25%;">고등학교</th><th style="${th}width:25%;">중학교</th><th style="${th}width:25%;">합계</th></tr>
                     <tr><td style="${td}">${or(d.eduCareer)}</td><td style="${td}">${or(d.bojikHigh)}</td><td style="${td}">${or(d.bojikMiddle)}</td><td style="${td}">${or(d.bojikTotal)}</td></tr>
                 </table>
@@ -751,7 +751,7 @@
                 <div class="sheet-foot" style="text-align:center;margin-top:12px;font-size:12px;">
                     <p style="font-weight:bold;">${todayStr}</p>
                     <p style="margin-top:8px;">작성자 : ${or(d.name)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (인)</p>
-                    <p style="margin-top:10px;font-weight:bold;font-size:14px;text-align:left;">${esc(schoolLabel)}장 귀하</p>
+                    <p style="margin-top:10px;font-weight:bold;font-size:21px;text-align:left;">${esc(schoolLabel)}장 귀하</p>
                 </div></div>`;
         }
 
@@ -781,9 +781,9 @@
             else frame.onload = () => setTimeout(doPrint, 250);
         }
 
-        // 장마다 A4 세로 인쇄 영역(297mm - 위아래 여백 20mm = 277mm)을 넘으면 그 장의 표 칸 여백을 1px씩 줄인다.
+        // 장마다 A4 세로 인쇄 영역(297mm - 위아래 여백 20mm = 277mm)에서 반올림 오차용 2mm를 뺀 높이를 넘으면 그 장의 표 칸 여백을 1px씩 줄인다.
         function fitSheetToPage(doc) {
-            const pageHeight = 277 * 96 / 25.4;
+            const pageHeight = 275 * 96 / 25.4;
             doc.querySelectorAll('.sheet').forEach(sheet => {
                 for (let cp = 6; cp >= 2 && sheet.getBoundingClientRect().height > pageHeight; cp--) {
                     sheet.style.setProperty('--cp', (cp - 1) + 'px');
@@ -1075,9 +1075,9 @@
                     </table>
                     <div class="detail-career-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;background:${T.fill};padding:12px 14px;border-radius:12px;margin-top:8px;font-size:12px;">
                         <div><strong style="color:${T.text3};display:block;font-weight:600;">교육 경력</strong>${esc(String(item.eduCareer || '').replace(/,/g, '.'))||'-'}</div>
-                        <div><strong class="two-line-label" style="color:${T.text3};display:block;font-weight:600;"><span>보직 경력</span><span>(고등학교)</span></strong>${esc(item.bojikHigh)||'-'}</div>
-                        <div><strong class="two-line-label" style="color:${T.text3};display:block;font-weight:600;"><span>보직 경력</span><span>(중학교)</span></strong>${esc(item.bojikMiddle)||'-'}</div>
-                        <div><strong style="color:${T.text3};display:block;font-weight:600;">보직 경력 합계</strong>${esc(item.bojikTotal)||'-'}</div>
+                        <div><strong class="two-line-label" style="color:${T.text3};display:block;font-weight:600;"><span>부장 교사 경력</span><span>(고등학교)</span></strong>${esc(item.bojikHigh)||'-'}</div>
+                        <div><strong class="two-line-label" style="color:${T.text3};display:block;font-weight:600;"><span>부장 교사 경력</span><span>(중학교)</span></strong>${esc(item.bojikMiddle)||'-'}</div>
+                        <div><strong style="color:${T.text3};display:block;font-weight:600;">부장 교사 경력 합계</strong>${esc(item.bojikTotal)||'-'}</div>
                     </div>
                 </div>
                 <div class="detail-preferences-grid" style="background:#EAF2FF;padding:14px;border-radius:14px;margin-top:14px;font-size:12px;">
