@@ -117,6 +117,7 @@ window.__resources = {
  #appRoot{--reading:1rem;--caption:.9375rem;--control:1rem;--section:1.1875rem;font-size:var(--reading)!important;line-height:1.75;letter-spacing:normal}
  #appRoot :is(p,label,td,th){font-size:var(--reading)!important;line-height:1.75!important}
  #appRoot .readable-caption{font-size:var(--caption)!important;line-height:1.65!important}
+ #appRoot #displayRecipient{font-size:calc(var(--caption)*1.5)!important;line-height:1.4!important}
  #appRoot :is(input,select,textarea){font-size:var(--control)!important;line-height:1.6!important;min-height:50px;letter-spacing:normal!important}
  #appRoot :is(button,a){font-size:var(--caption)!important;line-height:1.6!important}
  #appRoot h3{font-size:var(--section)!important;line-height:1.55!important;letter-spacing:-.015em}
@@ -231,7 +232,7 @@ window.__resources = {
 #appRoot #dutyPreferencesHeading{flex-wrap:wrap}
 
     </style>
-    <script src="app-logic.js?v=20261228-nobasis"></script>
+    <script src="app-logic.js?v=20261228-school"></script>
 </helmet>
 
 <div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
@@ -254,7 +255,7 @@ window.__resources = {
             <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:24px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03); text-align:center;">
                 <h2 id="displayFormTitle" style="font-size:22px; font-weight:800; color:#1C1C1E; margin:0; letter-spacing:-0.01em;">2027학년도 업무 분장 희망원</h2>
                 <div class="readable-caption" style="display:flex; flex-wrap:wrap; gap:6px 14px; justify-content:space-between; align-items:center; margin-top:12px; font-size:12.5px; color:#6E6E73;">
-                    <span id="displayFormSchool" style="font-weight:600;">( 광주제일고등학교 )</span>
+                    <span id="displayFormSchool" style="font-weight:600;">광주제일고등학교</span>
                     <span id="displayTodayDate" style="font-variant-numeric:tabular-nums;"></span>
                 </div>
                 <div id="connBanner" class="hidden no-print" style="text-align:left;"></div>
@@ -477,7 +478,7 @@ window.__resources = {
                 </div>
 
                 <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:18px 22px; box-shadow:0 1px 3px rgba(0,0,0,0.04); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">
-                    <span id="displayRecipient" class="readable-caption" style="font-size:14px; font-weight:800; color:#1C1C1E;">( 광주제일고등학교 )장 귀하</span>
+                    <span id="displayRecipient" class="readable-caption" style="font-size:14px; font-weight:800; color:#1C1C1E;">광주제일고등학교장 귀하</span>
                     <div class="no-print" style="display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:10px;">
                         <button type="button" data-onclick="resetForm()" style="padding:12px 20px; border-radius:980px; border:none; background:#F2F2F7; color:#3C3C43; font-size:13.5px; font-weight:600; cursor:pointer;">초기화</button>
                         <button type="button" data-onclick="downloadPDF()" style="padding:12px 20px; border-radius:980px; border:none; background:#EAF2FF; color:#007AFF; font-size:13.5px; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:8px;">

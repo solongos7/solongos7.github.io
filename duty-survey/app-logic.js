@@ -192,10 +192,11 @@
             if (headerSub) headerSub.innerText = `${systemSettings.academicYear}학년도 공정하고 합리적인 업무 배정을 위한 안내`;
             if (formTitle) formTitle.innerText = `${systemSettings.academicYear}학년도 업무 분장 희망원`;
             const sp = schoolParts(systemSettings.schoolName);
-            if (formSchool) formSchool.innerText = sp.suffix ? `( ${sp.stem} )${sp.suffix}` : `( ${sp.stem} )`;
+            const fullSchoolName = sp.stem + sp.suffix;
+            if (formSchool) formSchool.innerText = fullSchoolName;
             applyTransferYearToHistory();
             if (adminBoardTitle) { const span = adminBoardTitle.querySelector('span:last-child'); if (span) span.innerText = `${systemSettings.academicYear}학년도 업무 분장 희망원 제출 현황`; }
-            if (recipient) recipient.innerText = sp.suffix ? `( ${sp.stem} )${sp.suffix}장 귀하` : `( ${sp.stem} )장 귀하`;
+            if (recipient) recipient.innerText = `${fullSchoolName}장 귀하`;
 
             const subjectSelect = document.getElementById('teacherSubject');
             if (subjectSelect) {
@@ -689,7 +690,7 @@
             const schoolName = systemSettings.schoolName || '○○고등학교';
             const year = systemSettings.academicYear || 2027;
             const spp = schoolParts(schoolName);
-            const schoolLabel = spp.suffix ? `( ${spp.stem} )${spp.suffix}` : `( ${spp.stem} )`;
+            const schoolLabel = spp.stem + spp.suffix;
             const bd = '1px solid #666';
             // 표 글자·칸 여백: 고려 사항 칸을 3줄로 줄이고 남는 높이를 표에 나눠 A4 한 장을 채운다.
             // cp는 CSS 변수라 고려 사항이 길어 한 장을 넘으면 printDocument가 여백을 줄여 맞춘다.
