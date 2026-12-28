@@ -1021,11 +1021,13 @@
                 { key:'3학년', title:'3학년 담임 (1순위)', bg:'#E6FBEF', text:'#1F7A3B' },
                 { key:'비담임', title:'비담임 희망 (1순위)', bg:'#FFF2F1', text:'#B3261E' }
             ];
+            // 학년별 목록은 업무 희망에서 담임을 1순위로 고른 교사부터 2·3순위 순으로, 같은 순위끼리는 처음 제출순으로 보여 준다.
+            const damimRank = t => /^[123]$/.test(String(t.rankDamim)) ? Number(t.rankDamim) : 9;
             let html = '';
             categories.forEach(cat => {
                 let applicants = cat.key === '비담임'
                     ? teacherRows.filter(t => String(t.rankBidamim) === '1')
-                    : teacherRows.filter(t => t.homeroom1 && String(t.homeroom1).includes(cat.key));
+                    : teacherRows.filter(t => t.homeroom1 && String(t.homeroom1).includes(cat.key)).sort((a, b) => damimRank(a) - damimRank(b));
                 html += `
                 <div style="background:${cat.bg};border-radius:14px;padding:12px;display:flex;flex-direction:column;">
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(0,0,0,0.06);">
@@ -1033,7 +1035,7 @@
                         <span style="background:${cat.text};color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:10px;">${applicants.length}명</span>
                     </div>
                     <div style="display:flex;flex-direction:column;gap:6px;overflow-y:auto;max-height:190px;">
-                        ${applicants.length===0 ? `<p style="font-size:11px;color:${T.text3};padding:8px 0;text-align:center;">지원 교사 없음</p>` : applicants.map(t => `<div style="background:rgba(255,255,255,0.85);border-radius:10px;padding:8px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><span style="font-weight:700;color:${T.text};">${esc(t.name)}</span><span style="color:${T.text2};margin-left:4px;">(${esc(t.subject)})</span></div><span style="font-size:10px;color:${T.text3};font-weight:600;">${esc(t.serviceYears)||'-'}년</span></div>`).join('')}
+                        ${applicants.length===0 ? `<p style="font-size:11px;color:${T.text3};padding:8px 0;text-align:center;">지원 교사 없음</p>` : applicants.map(t => `<div style="background:rgba(255,255,255,0.85);border-radius:10px;padding:8px 10px;font-size:12px;display:flex;justify-content:space-between;align-items:center;"><div><span style="font-weight:700;color:${T.text};">${esc(t.name)}</span><span style="color:${T.text2};margin-left:4px;">(${esc(t.subject)})</span></div><span style="font-size:10px;color:${T.text3};font-weight:600;">${cat.key !== '비담임' && damimRank(t) < 9 ? `담임 ${damimRank(t)}순위 · ` : ''}${esc(t.serviceYears)||'-'}년</span></div>`).join('')}
                     </div>
                 </div>`;
             });
