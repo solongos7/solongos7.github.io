@@ -11,7 +11,7 @@
         var adminKey = '';
         var isSubmitting = false;
         var currentDetailId = null;
-        var currentSortKey = 'id';
+        var currentSortKey = 'order';
         var currentSortOrder = 'asc';
         var adminSessionVersion = 0;
 
@@ -144,7 +144,7 @@
             try {
                 const data = await apiPost('list', { adminKey });
                 if (!isAdminAuthenticated || session !== adminSessionVersion) return;
-                teacherRows = data.rows || [];
+                teacherRows = withSubmitOrder(data.rows);
                 applyServerConfig(data.config);
                 renderTeacherTable();
                 const label = document.getElementById('lastSyncLabel');
@@ -262,7 +262,7 @@
                 const data = await apiPost('list', { adminKey: input });
                 if (session !== adminSessionVersion) return;
                 adminKey = input; isAdminAuthenticated = true;
-                teacherRows = data.rows || [];
+                teacherRows = withSubmitOrder(data.rows);
                 applyServerConfig(data.config);
                 document.getElementById('adminPasswordInput').value = '';
                 switchTab('admin');
@@ -943,6 +943,12 @@
                 {rank: item.rankBidamim, label: '비담임'}
             ].filter(entry => entry.rank !== null && entry.rank !== undefined && String(entry.rank).trim() !== '')
              .sort((a, b) => Number(a.rank) - Number(b.rank));
+        }
+
+        // 처음 제출한 순서. 서버는 시트 행 순서로 보내고, 수정 제출은 원래 행에 덮어쓰므로 받은 순서가 곧 처음 제출순이다.
+        // (제출 일시는 수정할 때마다 바뀌어 쓸 수 없다.)
+        function withSubmitOrder(rows) {
+            return (rows || []).map((row, i) => Object.assign({}, row, { order: i + 1 }));
         }
 
         // 현황표에 보이는 행: 검색어로 거르고 현재 정렬 기준으로 정렬한다.
