@@ -437,7 +437,7 @@
         }
 
         function historyDutyExample() {
-            return 'OO부 OO';
+            return 'OO부 OO /휴직';
         }
 
         var lastRenderedHistoryYear = null;
