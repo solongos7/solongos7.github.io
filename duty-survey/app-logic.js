@@ -803,6 +803,9 @@
             if (curVal && !options.includes(curVal)) task.innerHTML += `<option value="${esc(curVal)}">${esc(curVal)}</option>`;
             task.value = options.includes(curVal) || (curVal && keepValue !== undefined) ? curVal : '';
             task.disabled = !dept.value;
+            // 담당 업무도 3순위까지 모두 골라야 한다. 등록된 업무가 없는 부서는 고를 것이 없으므로 제외한다.
+            clearRequiredValidation(task);
+            task.required = options.length > 0;
             checkDuplicatePreferences();
         }
 
