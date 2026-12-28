@@ -231,7 +231,7 @@ window.__resources = {
 #appRoot #dutyPreferencesHeading{flex-wrap:wrap}
 
     </style>
-    <script src="app-logic.js?v=20261228-damim"></script>
+    <script src="app-logic.js?v=20261228-ref"></script>
 </helmet>
 
 <div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
@@ -361,7 +361,7 @@ window.__resources = {
                             <span class="readable-caption no-print" style="width:22px; height:22px; border-radius:50%; background:#EAF2FF; color:#007AFF; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">3</span>
                             <span>업무 분장 희망</span>
                             </span>
-                            <span style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;"><a id="referenceLink" class="no-print" href="https://drive.google.com/file/d/1OB8LoOMC6vGXTKyT-BsjiYjJIUsgg3Jz/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="font-size:11.5px; font-weight:600; color:#007AFF; background:#EAF2FF; padding:4px 0; border-radius:980px; text-decoration:none; white-space:nowrap;"><i class="fa-solid fa-file-lines" style="margin-right:4px;"></i><span id="referenceLinkLabel">참고: 2026학년도 업무 분장</span></a><span class="readable-caption no-print" style="font-size:11px; color:#FF9500; font-weight:600; display:flex; align-items:baseline;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i><span id="displayAdjustNotice">2027학년도 업무분장 조정될 수 있음</span></span></span>
+                            <span style="display:flex; flex-direction:column; align-items:flex-start; gap:4px;"><a id="referenceLink" class="no-print" href="https://drive.google.com/file/d/1OB8LoOMC6vGXTKyT-BsjiYjJIUsgg3Jz/view?usp=drive_link" target="_blank" rel="noopener noreferrer" style="font-size:11.5px; font-weight:600; color:#007AFF; background:#EAF2FF; padding:4px 0; border-radius:980px; text-decoration:none; white-space:nowrap;"><i class="fa-solid fa-file-lines" style="margin-right:4px;"></i><span id="referenceLinkLabel">참고: 2027학년도 업무 분장(안)</span></a><span class="readable-caption no-print" style="font-size:11px; color:#FF9500; font-weight:600; display:flex; align-items:baseline;"><i class="fa-solid fa-circle-info" style="margin-right:4px;"></i><span id="displayAdjustNotice">2027학년도 업무분장 조정될 수 있음</span></span></span>
                         </span>
                         <span class="readable-caption no-print" style="font-size:11px; color:#FF9500; font-weight:600; display:flex; align-items:baseline;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>공란이나 '희망하지 않음' 등으로 기재하지 않도록 주의</span>
                     </h3>
@@ -637,7 +637,7 @@ window.__resources = {
                     <div style="display:flex; flex-wrap:wrap; gap:8px;"><input type="search" id="referenceSearch" placeholder="파일 이름 검색 (비우면 최근 1년)" style="flex:1; min-width:0; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"><button type="button" data-onclick="searchReferenceFiles()" style="flex-shrink:0; padding:10px 14px; border-radius:12px; border:none; background:#EAF2FF; color:#007AFF; font-size:12px; font-weight:700; cursor:pointer;"><i class="fa-brands fa-google-drive" style="margin-right:4px;"></i>드라이브에서 찾기</button></div>
                     <div id="referenceResults" style="display:flex; flex-direction:column; gap:6px; margin-top:8px; max-height:240px; overflow-y:auto;"></div>
                     <button type="button" data-onclick="clearReferenceFile()" style="margin-top:8px; padding:6px 12px; border-radius:980px; border:none; background:transparent; color:#B3261E; font-size:11.5px; font-weight:700; cursor:pointer;">참고 링크 숨기기</button>
-                    <p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:6px 0 0; line-height:1.5;">교감 선생님 구글 드라이브에서 <strong>링크 공유가 켜진 파일</strong>만 보입니다. 고른 파일은 선생님 화면에 '참고: (조사 학년도−1)학년도 업무 분장' 링크로 표시됩니다.</p></div>
+                    <p class="readable-caption" style="font-size:10.5px; color:#6E6E73; margin:6px 0 0; line-height:1.5;">교감 선생님 구글 드라이브에서 <strong>링크 공유가 켜진 파일</strong>만 보입니다. 고른 파일은 선생님 화면에 '참고: (조사 학년도)학년도 업무 분장(안)' 링크로 표시됩니다.</p></div>
                 <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">교감 관리자 비밀번호</label><input type="password" id="settingAdminPassword" required autocomplete="new-password" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:13.5px;"></div>
                 <div><label class="readable-caption" style="display:block; font-size:12px; font-weight:600; color:#6E6E73; margin-bottom:6px;">부장 보직 목록 (줄바꿈 구분)</label><textarea id="settingDeptHeadText" rows="4" style="width:100%; padding:11px 14px; border-radius:12px; border:none; background:#F2F2F7; font-size:12px; font-family:monospace; resize:vertical;" placeholder="각 부장 명칭을 한 줄씩 입력하세요"></textarea></div>
                 <div>

@@ -177,7 +177,7 @@
                 if (/^https:\/\//.test(refUrl)) { refLink.href = refUrl; refLink.classList.remove('hidden'); }
                 else refLink.classList.add('hidden');
                 const refLabel = document.getElementById('referenceLinkLabel');
-                if (refLabel) refLabel.textContent = `참고: ${Number(systemSettings.academicYear) - 1}학년도 업무 분장`;
+                if (refLabel) refLabel.textContent = `참고: ${systemSettings.academicYear}학년도 업무 분장(안)`;
             }
             const headerTitle = document.getElementById('displayHeaderTitle');
             const headerSub = document.getElementById('displayHeaderSub');
