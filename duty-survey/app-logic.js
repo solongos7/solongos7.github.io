@@ -591,6 +591,9 @@
                 if (!input || !row) continue;
                 const blocked = ty !== null && y < ty;
                 input.disabled = blocked;
+                // 본교 재직 학년도는 모두 적어야 한다. 조사 학년도 전입자는 모든 칸이 막히므로 필수가 없다.
+                clearRequiredValidation(input);
+                input.required = !blocked;
                 if (blocked) {
                     input.value = '';
                     input.placeholder = '전입 이전 — 입력 불가';

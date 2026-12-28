@@ -231,7 +231,7 @@ window.__resources = {
 #appRoot #dutyPreferencesHeading{flex-wrap:wrap}
 
     </style>
-    <script src="app-logic.js?v=20261228-taskreq"></script>
+    <script src="app-logic.js?v=20261228-careerreq"></script>
 </helmet>
 
 <div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
@@ -318,9 +318,9 @@ window.__resources = {
                 <div class="apple-panel" style="background:#FFFFFF; border-radius:18px; padding:22px; box-shadow:0 1px 3px rgba(0,0,0,0.04), 0 8px 20px rgba(0,0,0,0.03);">
                     <h3 class="section-heading" id="displayHistoryTitle" style="font-size:14.5px; font-weight:700; color:#1C1C1E; border-bottom:1px solid #E5E5EA; padding-bottom:12px; margin:0 0 12px; display:flex; align-items:center; gap:8px;">
                         <span class="readable-caption no-print" style="width:22px; height:22px; border-radius:50%; background:#EAF2FF; color:#007AFF; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;">2</span>
-                        <span>경력 사항 <span id="displayHistoryRange" style="font-weight:600; color:#6E6E73;"></span></span>
+                        <span>경력 사항 <span style="color:#FF3B30;">*</span> <span id="displayHistoryRange" style="font-weight:600; color:#6E6E73;"></span></span>
                     </h3>
-                    <p class="readable-caption" style="font-size:12px; color:#6E6E73; margin:0 0 6px;">* 담당 업무는 <strong>본교 재직 기간만</strong> 기재합니다. 전입 연도 이전은 입력할 수 없습니다.</p>
+                    <p class="readable-caption" style="font-size:12px; color:#6E6E73; margin:0 0 6px;">* 담당 업무는 <strong>본교 재직 기간만</strong> 빠짐없이 기재합니다. 전입 연도 이전은 입력할 수 없습니다.</p>
                     <p id="historyTransferNote" class="readable-caption hidden" style="font-size:11.5px; color:#007AFF; font-weight:600; margin:0 0 12px;"></p>
                     <div class="table-scroll" tabindex="0" role="region" aria-label="표 내용, 좌우로 스크롤할 수 있습니다" style="overflow-x:auto;">
                         <table id="historyInputTable" style="width:100%; border-collapse:collapse; text-align:left; font-size:13px; min-width:420px;">
@@ -445,6 +445,7 @@ window.__resources = {
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
                             <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
                                 <i class="fa-solid fa-sitemap no-print" style="color:#007AFF;"></i><span>행정 업무 희망 <span style="color:#FF3B30;">*</span></span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(부서와 업무 모두 3순위까지 선택)</span>
                             </h4>
                             <span id="deptDutyDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>같은 부서의 같은 업무가 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
                         </div>
