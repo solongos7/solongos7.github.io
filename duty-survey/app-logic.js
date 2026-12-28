@@ -811,7 +811,7 @@
                 { ids:['rankChoice1','rankChoice2','rankChoice3'], warning:'rankDupWarn', message:'업무 희망이 중복되었습니다. 부장·담임·비담임을 각각 다르게 선택해 주세요.' },
                 { ids:['deptHead1','deptHead2','deptHead3'], warning:'deptHeadDupWarn', message:'희망 보직이 중복되었습니다. 순위별로 서로 다른 보직을 선택해 주세요.' },
                 { ids:['homeroom1','homeroom2','homeroom3'], warning:'homeroomDupWarn', message:'희망 학년이 중복되었습니다. 순위별로 서로 다른 학년을 선택해 주세요.' },
-                { ids:['deptTask1','deptTask2','deptTask3'], warning:'deptDutyDupWarn', normalize:(value, el) => value.trim() ? `${document.getElementById(el.id.replace('deptTask','deptDuty'))?.value || ''}|${value.trim().replace(/\s+/g,' ')}` : '', message:'담당 희망 업무가 중복되었습니다. 순위별로 서로 다른 업무를 선택해 주세요.' }
+                { ids:['deptTask1','deptTask2','deptTask3'], warning:'deptDutyDupWarn', normalize:(value, el) => value.trim() ? `${document.getElementById(el.id.replace('deptTask','deptDuty'))?.value || ''}|${value.trim().replace(/\s+/g,' ')}` : '', message:'같은 부서의 같은 업무가 중복되었습니다. 순위별로 다른 부서나 업무를 선택해 주세요.' }
             ];
             let firstInvalid = null;
             let changedInvalid = null;

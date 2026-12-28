@@ -231,7 +231,7 @@ window.__resources = {
 #appRoot #dutyPreferencesHeading{flex-wrap:wrap}
 
     </style>
-    <script src="app-logic.js?v=20261221-allpdf"></script>
+    <script src="app-logic.js?v=20261228-depttask"></script>
 </helmet>
 
 <div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
@@ -445,9 +445,9 @@ window.__resources = {
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:6px;">
                             <h4 style="font-size:13px; font-weight:700; color:#1C1C1E; margin:0; display:flex; align-items:center; gap:8px;">
                                 <i class="fa-solid fa-sitemap no-print" style="color:#007AFF;"></i><span>행정 업무 희망 <span style="color:#FF3B30;">*</span></span>
-                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(같은 부서 선택 가능 · 담당 희망 업무는 중복 불가)</span>
+                                <span class="readable-caption" style="font-size:11px; font-weight:400; color:#6E6E73;">(같은 부서 선택 가능 · 같은 부서의 같은 업무만 중복 불가)</span>
                             </h4>
-                            <span id="deptDutyDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>담당 희망 업무가 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
+                            <span id="deptDutyDupWarn" role="status" aria-live="polite" class="readable-caption hidden" style="font-size:11px; color:#FF9500; font-weight:600;"><i class="fa-solid fa-triangle-exclamation" style="margin-right:4px;"></i>같은 부서의 같은 업무가 중복되었습니다. 수정해야 제출할 수 있습니다.</span>
                         </div>
                         <div class="grid-3" style="display:grid; grid-template-columns:repeat(3,1fr); gap:12px;">
                             <div style="display:flex; flex-direction:column; gap:8px;">
