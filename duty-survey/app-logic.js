@@ -570,13 +570,10 @@
         }
         function calcServiceYears() {
             const el = document.getElementById('serviceYears');
-            const basisEl = document.getElementById('serviceYearsBasis');
             if (!el) return;
             const base = serviceYearsBaseDate(Number(systemSettings.academicYear) || new Date().getFullYear() + 1);
             const start = parseYMD(document.getElementById('transferDate')?.value, true);
             el.value = start ? computeServiceYears(start, base) : '';
-            // 처음에는 칸 안의 '전입일 입력 시 자동'만 보이고, 계산된 뒤에 기준일을 덧붙인다.
-            if (basisEl) basisEl.innerText = start ? `${base.getFullYear()}. ${base.getMonth() + 1}. ${base.getDate()}. 기준` : '';
         }
         window.calcServiceYears = calcServiceYears;
 
