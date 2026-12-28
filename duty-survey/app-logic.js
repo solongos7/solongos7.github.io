@@ -191,8 +191,6 @@
             document.title = pageTitle;
             if (headerSub) headerSub.innerText = `${systemSettings.academicYear}학년도 공정하고 합리적인 업무 배정을 위한 안내`;
             if (formTitle) formTitle.innerText = `${systemSettings.academicYear}학년도 업무 분장 희망원`;
-            const adjustNotice = document.getElementById('displayAdjustNotice');
-            if (adjustNotice) adjustNotice.innerText = `${systemSettings.academicYear}학년도 업무분장 조정될 수 있음`;
             const sp = schoolParts(systemSettings.schoolName);
             if (formSchool) formSchool.innerText = sp.suffix ? `( ${sp.stem} )${sp.suffix}` : `( ${sp.stem} )`;
             applyTransferYearToHistory();
