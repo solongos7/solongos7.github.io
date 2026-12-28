@@ -231,7 +231,7 @@ window.__resources = {
 #appRoot #dutyPreferencesHeading{flex-wrap:wrap}
 
     </style>
-    <script src="app-logic.js?v=20261228-adjust"></script>
+    <script src="app-logic.js?v=20261228-edubasis"></script>
 </helmet>
 
 <div id="appRoot" style="font-family:-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Apple SD Gothic Neo', 'Pretendard', sans-serif; background:#F2F2F7; color:#1C1C1E; min-height:100vh; display:flex; flex-direction:column;">
@@ -333,9 +333,9 @@ window.__resources = {
                             <tbody id="historyTableBody"></tbody>
                         </table>
                     </div>
-                    <div class="grid-3" style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:16px; background:#F9F9FB; padding:16px; border-radius:16px;">
+                    <div class="grid-3" style="display:grid; grid-template-columns:repeat(4,1fr); align-items:end; gap:12px; margin-top:16px; background:#F9F9FB; padding:16px; border-radius:16px;">
                         <div>
-                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">교육 경력 (00.00) <span style="color:#FF3B30;">*</span></label>
+                            <label class="readable-caption" style="display:block; font-size:11.5px; font-weight:600; color:#6E6E73; margin-bottom:5px;">교육 경력 (00.00) - <span style="white-space:nowrap;"><span id="eduCareerBasis">27.02.28.</span> 기준 <span style="color:#FF3B30;">*</span></span></label>
                             <input type="text" id="eduCareer" required inputmode="decimal" data-oninput="normalizeEduCareer(this)" data-onchange="normalizeEduCareer(this)" placeholder="예: 12.05" style="width:100%; padding:9px 12px; border-radius:10px; border:none; background:#fff; font-size:13px; box-shadow:inset 0 0 0 1px #E5E5EA;">
                         </div>
                         <div>

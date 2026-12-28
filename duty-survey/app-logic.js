@@ -233,6 +233,12 @@
             });
             renderHistoryInputRows(systemSettings.academicYear);
             calcServiceYears();
+            // 교육 경력도 근속 경력과 같은 기준일(조사 학년도 2월 말일)로 적는다. 예: 27.02.28.
+            const eduBasis = document.getElementById('eduCareerBasis');
+            if (eduBasis) {
+                const base = serviceYearsBaseDate(Number(systemSettings.academicYear) || new Date().getFullYear() + 1);
+                eduBasis.innerText = `${String(base.getFullYear()).slice(-2)}.02.${base.getDate()}.`;
+            }
             checkDuplicatePreferences();
         }
 
