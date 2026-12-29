@@ -6,14 +6,16 @@
 
         // 교감용 화면은 같은 페이지를 ?admin 으로 연다(duty-survey.html 머리말에서 표시).
         var IS_ADMIN_PAGE = document.documentElement.classList.contains('admin-page');
-        var teacherRows = [];
-        var isAdminAuthenticated = false;
-        var adminKey = '';
+        // support.js 가 화면을 그린 뒤 이 파일을 한 번 더 실행한다. 새로고침 뒤 자동 로그인과 겹쳐도 풀리지 않도록
+        // 로그인 상태와 받아 온 설정은 이미 값이 있으면 그대로 둔다.
+        var teacherRows = teacherRows || [];
+        var isAdminAuthenticated = isAdminAuthenticated || false;
+        var adminKey = adminKey || '';
         var isSubmitting = false;
         var currentDetailId = null;
         var currentSortKey = 'order';
         var currentSortOrder = 'asc';
-        var adminSessionVersion = 0;
+        var adminSessionVersion = adminSessionVersion || 0;
 
         var DEFAULT_SUBJECTS = ["국어", "도덕", "일반사회", "지리", "역사", "물리", "화학", "생물", "지구과학", "체육", "음악", "미술", "영어", "정보", "일본어", "진로", "사서", "특수"];
         var DEFAULT_DEPT_HEADS = ["교무기획부장","교육과정부장","학생생활안전부장","진로진학부장","창의체험부장","정보과학부장","방과후학교부장","1학년부장","2학년부장","3학년부장"];
@@ -21,7 +23,7 @@
         // 설정 시트 E열(부서목록)·F열(부서업무분장) 짝. 서버가 deptDutyTasks 를 주지 않을 때 쓴다.
         var DEFAULT_DEPT_TASKS = {"교무기획부":["기획","방송/장학","수업/학적","학교생활기록부","특수1","특수2"],"교육과정부":["기획","특색사업"],"교육연구부":["평가1","평가2"],"학생생활안전부":["기획","학생자치","전문상담"],"창의체험활동부":["기획"],"진로진학부":["부장"],"인문사회부":["사서"],"수리과학정보부":["기획"],"예체능부":["기획","보건"],"1학년부":["기획","학생부/환경/봉사/장학","행사","교내외평가","방과후","출결/생활지도","특색활동/자기주도적학습"],"2학년부":["기획","행사","방과후/복지","장학금/생기부","진로/자공고/자율학습","출결/생활지도","교내외평가"],"3학년부":["기획","교외평가","교내평가/학력","생활지도/환경/봉사","장학/졸업앨범","학적/방과후","진학/정보"]};
 
-        var systemSettings = { schoolName: "광주제일고등학교", academicYear: 2027, acceptSubmissions: true, submissionStartDate: '2026-10-01', submissionEndDate: '2026-12-31', referenceUrl: 'https://drive.google.com/file/d/1OB8LoOMC6vGXTKyT-BsjiYjJIUsgg3Jz/view?usp=drive_link', subjectOptions: DEFAULT_SUBJECTS.slice(), deptHeadOptions: DEFAULT_DEPT_HEADS.slice(), deptDutyOptions: DEFAULT_DEPT_DUTIES.slice() };
+        var systemSettings = systemSettings || { schoolName: "광주제일고등학교", academicYear: 2027, acceptSubmissions: true, submissionStartDate: '2026-10-01', submissionEndDate: '2026-12-31', referenceUrl: 'https://drive.google.com/file/d/1OB8LoOMC6vGXTKyT-BsjiYjJIUsgg3Jz/view?usp=drive_link', subjectOptions: DEFAULT_SUBJECTS.slice(), deptHeadOptions: DEFAULT_DEPT_HEADS.slice(), deptDutyOptions: DEFAULT_DEPT_DUTIES.slice() };
 
         function esc(v) {
             if (v === null || v === undefined) return '';
@@ -104,6 +106,8 @@
             syncSubmissionState();
             startDisplayClock();
             if (!isConfigured()) { showConnBanner('error','구글 시트 연동이 설정되지 않았습니다. 상단의 API_URL 을 입력해 주세요.'); return; }
+            const savedAdminKey = IS_ADMIN_PAGE ? readAdminSession() : '';
+            if (savedAdminKey && await restoreAdminSession(savedAdminKey)) return;
             try {
                 const data = await apiGet('config');
                 applyServerConfig(data.config);
@@ -279,25 +283,63 @@
             window.scrollTo(0,0);
         }
 
+        // 새로고침해도 다시 묻지 않도록 비밀번호를 이 탭의 sessionStorage 에만 둔다. 탭을 닫거나 '화면 닫기'를 누르면 지워지고,
+        // 브라우저가 닫힌 탭을 복원해도 마지막 사용 후 8시간이 지났으면 쓰지 않는다.
+        var ADMIN_SESSION_KEY = 'duty_survey_admin_session';
+        var ADMIN_SESSION_MS = 8 * 60 * 60 * 1000;
+        function saveAdminSession(key) {
+            try { sessionStorage.setItem(ADMIN_SESSION_KEY, JSON.stringify({ key, at: Date.now() })); } catch (e) {}
+        }
+        function clearAdminSession() {
+            try { sessionStorage.removeItem(ADMIN_SESSION_KEY); } catch (e) {}
+        }
+        function readAdminSession() {
+            try {
+                const saved = JSON.parse(sessionStorage.getItem(ADMIN_SESSION_KEY) || 'null');
+                if (saved && saved.key && Date.now() - saved.at < ADMIN_SESSION_MS) return saved.key;
+            } catch (e) {}
+            clearAdminSession();
+            return '';
+        }
+
+        // 비밀번호를 서버에서 확인하고 현황판을 연다. 기다리는 사이 다른 로그인·닫기가 있었으면 false.
+        async function enterAdmin(key) {
+            const session = ++adminSessionVersion;
+            const data = await apiPost('list', { adminKey: key });
+            if (session !== adminSessionVersion) return false;
+            adminKey = key; isAdminAuthenticated = true;
+            saveAdminSession(key);
+            teacherRows = withSubmitOrder(data.rows);
+            applyServerConfig(data.config);
+            document.getElementById('adminPasswordInput').value = '';
+            switchTab('admin');
+            const label = document.getElementById('lastSyncLabel');
+            if (label) label.innerText = `(최종 동기화 ${new Date().toLocaleTimeString('ko-KR')})`;
+            return true;
+        }
+
+        // 새로고침 뒤 저장된 비밀번호로 다시 연다. 비밀번호가 바뀌었으면 지우고, 연결 문제면 남겨 두어 새로고침으로 다시 시도하게 한다.
+        async function restoreAdminSession(key) {
+            const btn = document.getElementById('adminAuthSubmitBtn');
+            if (btn) { btn.disabled = true; btn.innerText = '불러오는 중...'; }
+            try { return await enterAdmin(key); }
+            catch (err) {
+                if (/비밀번호/.test(err.message)) clearAdminSession();
+                showToast(err.message);
+                return false;
+            }
+            finally { if (btn) { btn.disabled = false; btn.innerText = '확인 및 입장'; } }
+        }
+
         async function handleAdminAuth(e) {
             e.preventDefault();
             if (!validateRequiredFields(document.getElementById('adminPasswordInput').form)) return;
-            const session = ++adminSessionVersion;
             const input = document.getElementById('adminPasswordInput').value;
             const btn = document.getElementById('adminAuthSubmitBtn');
             if (!isConfigured()) { showToast('구글 시트 연동이 설정되지 않았습니다.'); return; }
             if (btn) { btn.disabled = true; btn.innerText = '확인 중...'; }
             try {
-                const data = await apiPost('list', { adminKey: input });
-                if (session !== adminSessionVersion) return;
-                adminKey = input; isAdminAuthenticated = true;
-                teacherRows = withSubmitOrder(data.rows);
-                applyServerConfig(data.config);
-                document.getElementById('adminPasswordInput').value = '';
-                switchTab('admin');
-                const label = document.getElementById('lastSyncLabel');
-                if (label) label.innerText = `(최종 동기화 ${new Date().toLocaleTimeString('ko-KR')})`;
-                showToast(`인증되었습니다. 제출 ${teacherRows.length}건을 불러왔습니다.`);
+                if (await enterAdmin(input)) showToast(`인증되었습니다. 제출 ${teacherRows.length}건을 불러왔습니다.`);
             } catch (err) { showToast(err.message); const pw = document.getElementById('adminPasswordInput'); pw.focus(); pw.select(); }
             finally { if (btn) { btn.disabled = false; btn.innerText = '확인 및 입장'; } }
         }
@@ -305,6 +347,7 @@
 
         function lockAdminView() {
             adminSessionVersion++;
+            clearAdminSession();
             isAdminAuthenticated = false; adminKey = ''; teacherRows = []; currentDetailId = null;
             ['settingsModal','detailModal'].forEach(id => closeModal(id));
             ['masterTableBody','deptHeadApplicantList','homeroomApplicantGroupList','detailModalBody'].forEach(id => {
@@ -455,7 +498,7 @@
             if (btn) { btn.disabled = true; btn.innerText = '저장 중...'; }
             try {
                 const data = await apiPost('saveConfig', { adminKey, config: payload });
-                if (newPassword) adminKey = newPassword;
+                if (newPassword) { adminKey = newPassword; saveAdminSession(newPassword); }
                 applyServerConfig(data.config);
                 renderTeacherTable();
                 closeSettingsModal();
