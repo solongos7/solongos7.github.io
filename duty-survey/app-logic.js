@@ -1118,13 +1118,18 @@
             catch (err) { showToast(`삭제 실패: ${err.message}`); }
         }
 
+        // 엑셀이 수식으로 실행할 수 있는 글자(= + - @)로 시작하면 앞에 작은따옴표를 붙여 글자로 연다.
+        function csvCell(v) {
+            const s = String(v ?? '');
+            return `"${(/^\s*[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g,'""')}"`;
+        }
+
         function exportToCSV() {
             if (teacherRows.length === 0) { showToast("다운로드할 데이터가 없습니다."); return; }
             const headers = ["제출 일시","성명","발령 (비)교과","전입일","근속 경력","생년월일","연령","비고","교육 경력","부장 교사 경력(고등학교)","부장 교사 경력(중학교)","부장 교사 경력(합계)","순위_부장","순위_담임","순위_비담임","부장1순위","부장2순위","부장3순위","담임1순위","담임2순위","담임3순위","행정1_부서","행정1_업무","행정2_부서","행정2_업무","행정3_부서","행정3_업무","고려 사항","담당 업무이력JSON"];
-            const q = v => `"${String(v ?? '').replace(/"/g,'""')}"`;
             let csvContent = "\uFEFF" + headers.join(",") + "\n";
             teacherRows.forEach(t => {
-                const row = [t.submittedAt,t.name,t.subject,t.transferDate,t.serviceYears,t.birthDate,t.age,t.note,String(t.eduCareer || '').replace(/,/g, '.'),t.bojikHigh,t.bojikMiddle,t.bojikTotal,t.rankBujang,t.rankDamim,t.rankBidamim,t.deptHead1,t.deptHead2,t.deptHead3,t.homeroom1,t.homeroom2,t.homeroom3,t.deptDuty1,t.deptTask1,t.deptDuty2,t.deptTask2,t.deptDuty3,t.deptTask3,t.comments,JSON.stringify(t.history||[])].map(q);
+                const row = [t.submittedAt,t.name,t.subject,t.transferDate,t.serviceYears,t.birthDate,t.age,t.note,String(t.eduCareer || '').replace(/,/g, '.'),t.bojikHigh,t.bojikMiddle,t.bojikTotal,t.rankBujang,t.rankDamim,t.rankBidamim,t.deptHead1,t.deptHead2,t.deptHead3,t.homeroom1,t.homeroom2,t.homeroom3,t.deptDuty1,t.deptTask1,t.deptDuty2,t.deptTask2,t.deptDuty3,t.deptTask3,t.comments,JSON.stringify(t.history||[])].map(csvCell);
                 csvContent += row.join(",") + "\n";
             });
             const blob = new Blob([csvContent], { type:'text/csv;charset=utf-8;' });
