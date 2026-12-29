@@ -93,6 +93,7 @@
                 const time = now.toLocaleTimeString('en-GB', {timeZone:'Asia/Seoul', hour:'2-digit', minute:'2-digit', hourCycle:'h23'});
                 today.textContent = `${date} ${time}`;
             }
+            renderSubmissionPeriod(); // 화면을 켜 둔 채 자정을 넘겨도 마감 표시가 바뀌게 한다.
             displayClockTimer = setTimeout(startDisplayClock, 60000 - Date.now() % 60000 + 20);
         }
 
@@ -173,9 +174,27 @@
             return match[1].slice(-2) + '-' + match[2] + '-' + match[3];
         }
 
-        function applySettingsToUI() {
+        // 종료일 당일까지는 제출할 수 있으므로 한국 시간으로 종료일 다음 날부터 마감으로 본다(서버 isOpen_ 과 같은 규칙).
+        function isPastSubmissionEnd(now) {
+            const end = String(systemSettings.submissionEndDate || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(end)) return false;
+            const today = now.toLocaleDateString('en-CA', {timeZone:'Asia/Seoul', year:'numeric', month:'2-digit', day:'2-digit'});
+            return today > end;
+        }
+
+        // '제출 기간' 글자: 종료일까지 파란색, 지나면 빨간색 + '제출 마감'
+        function renderSubmissionPeriod() {
             const period = document.getElementById('displaySubmissionPeriod');
             if (period) period.textContent = `${formatPeriodDate(systemSettings.submissionStartDate)} ~ ${formatPeriodDate(systemSettings.submissionEndDate)}`;
+            const past = isPastSubmissionEnd(new Date());
+            const label = document.getElementById('submissionPeriodLabel');
+            if (label) label.style.color = past ? '#D70015' : '#0066CC';
+            const closed = document.getElementById('submissionClosedLabel');
+            if (closed) closed.classList.toggle('hidden', !past);
+        }
+
+        function applySettingsToUI() {
+            renderSubmissionPeriod();
             const refLink = document.getElementById('referenceLink');
             if (refLink) {
                 const refUrl = String(systemSettings.referenceUrl || '').trim();
