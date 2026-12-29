@@ -106,7 +106,7 @@
             try {
                 const data = await apiGet('config');
                 applyServerConfig(data.config);
-                if (!systemSettings.acceptSubmissions) { showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); setFormEnabled(false); }
+                if (!isSubmissionOpen()) { showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); setFormEnabled(false); }
                 else hideConnBanner();
             } catch (err) { showConnBanner('error', `서버 설정을 불러오지 못했습니다: ${err.message}`); }
             // support.js 가 화면을 그린 뒤 이 파일을 한 번 더 실행해 activeModal 같은 상태가 초기화되므로,
@@ -130,8 +130,13 @@
             try { const cached = localStorage.getItem(SETTINGS_CACHE_KEY); if (cached) systemSettings = Object.assign({}, systemSettings, JSON.parse(cached)); } catch (e) {}
         }
 
+        // 실제 접수 여부는 서버가 제출 기간(한국 시간)까지 따져 알려 준다. 이전 서버는 이 값이 없어 접수 버튼 값만 쓴다.
+        function isSubmissionOpen() {
+            return systemSettings.submissionOpen === undefined ? systemSettings.acceptSubmissions : systemSettings.submissionOpen;
+        }
+
         function syncSubmissionState() {
-            setFormEnabled(systemSettings.acceptSubmissions && !isSubmitting);
+            setFormEnabled(isSubmissionOpen() && !isSubmitting);
         }
 
         function setFormEnabled(enabled) { const btn = document.getElementById('submitBtn'); if (btn) btn.disabled = !enabled; }
@@ -301,7 +306,8 @@
         function updateAcceptToggleUI() {
             const btn = document.getElementById('acceptToggleBtn');
             if (!btn) return;
-            if (systemSettings.acceptSubmissions) { btn.style.background = T.green; btn.style.color = '#00390D'; btn.innerText = '접수중 (클릭 시 마감)'; }
+            if (systemSettings.acceptSubmissions && !isSubmissionOpen()) { btn.style.background = '#FF9500'; btn.style.color = '#2E1A00'; btn.innerText = '제출 기간 아님 · 자동 마감 (기간은 설정에서 변경)'; }
+            else if (systemSettings.acceptSubmissions) { btn.style.background = T.green; btn.style.color = '#00390D'; btn.innerText = '접수중 (클릭 시 마감)'; }
             else { btn.style.background = T.red; btn.style.color = '#3D0300'; btn.innerText = '마감됨 (클릭 시 재개)'; }
         }
 
@@ -312,7 +318,7 @@
             try {
                 const data = await apiPost('saveConfig', { adminKey, config: { acceptSubmissions: next } });
                 applyServerConfig(data.config);
-                showToast(next ? '제출 접수를 재개했습니다.' : '제출 접수를 마감했습니다.');
+                showToast(!next ? '제출 접수를 마감했습니다.' : isSubmissionOpen() ? '제출 접수를 재개했습니다.' : '제출 기간이 아니어서 아직 접수되지 않습니다. 설정에서 제출 기간을 바꿔 주세요.');
             } catch (err) { showToast(`설정 변경 실패: ${err.message}`); }
         }
 
@@ -911,7 +917,7 @@
             e.preventDefault();
             if (isSubmitting) return;
             if (!isConfigured()) { showConnBanner('error','구글 시트 연동이 설정되지 않아 제출할 수 없습니다.'); return; }
-            if (!systemSettings.acceptSubmissions) { syncSubmissionState(); showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); return; }
+            if (!isSubmissionOpen()) { syncSubmissionState(); showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); return; }
             if (!validatePreferencesForSubmit() || !validateFormDates() || !validateRequiredFields(document.getElementById('teacherForm'))) return;
             const btn = document.getElementById('submitBtn'), label = document.getElementById('submitBtnLabel'), icon = document.getElementById('submitBtnIcon');
             isSubmitting = true; if (btn) btn.disabled = true; if (label) label.innerText = '전송 중...'; if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
@@ -919,7 +925,7 @@
                 const currentYear = systemSettings.academicYear;
                 const latest = await apiGet('config');
                 applyServerConfig(latest.config);
-                if (!systemSettings.acceptSubmissions) { showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); return; }
+                if (!isSubmissionOpen()) { showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); return; }
                 if (currentYear !== systemSettings.academicYear) { showConnBanner('warn','조사 학년도가 변경되었습니다. 경력 사항을 확인하고 다시 제출해 주세요.'); return; }
                 if (!validatePreferencesForSubmit() || !validateFormDates() || !validateRequiredFields(document.getElementById('teacherForm'))) return;
                 calcAge(); calcServiceYears(); calcBojik();
