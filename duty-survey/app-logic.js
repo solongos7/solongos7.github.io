@@ -719,7 +719,13 @@
 
         var PDF_TOAST = "인쇄 창에서 '대상'을 'PDF로 저장'으로 선택하시면 PDF 파일로 저장됩니다.";
 
+        // 제출 버튼과 같은 입력 검사를 통과해야 출력한다. 접수 기간이 지나도 내용이 다 채워져 있으면 출력할 수 있다.
+        function isTeacherFormComplete() {
+            return validatePreferencesForSubmit() && validateFormDates() && validateRequiredFields(document.getElementById('teacherForm'));
+        }
+
         function downloadPDF() {
+            if (!isTeacherFormComplete()) { showToast('필수 항목을 모두 바르게 입력해야 PDF로 저장하거나 인쇄할 수 있습니다.'); return; }
             printSubmissionSheet(getFormValues(), new Date());
             showToast(PDF_TOAST);
         }
@@ -743,12 +749,21 @@
         }
         window.downloadAllPDF = downloadAllPDF;
 
+        // 교감 현황판: 손으로 적을 수 있는 빈 희망원 한 장. 날짜도 비워 둔다.
+        function downloadBlankPDF() {
+            const year = Number(systemSettings.academicYear) || 2027;
+            const history = [1,2,3,4].map(n => ({ year: year - n, duty: '' }));
+            printDocument(`${year}학년도_업무 분장희망원_빈 양식`, submissionSheetHtml({ history }, null));
+            showToast(PDF_TOAST);
+        }
+        window.downloadBlankPDF = downloadBlankPDF;
+
         function submittedDate(item) {
             const m = String(item.submittedAt || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
             return m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date();
         }
 
-        // 희망원 한 장(A4)을 만들어 인쇄 창을 연다. d는 getFormValues() 또는 시트에서 읽은 제출 행.
+        // 희망원 한 장(A4)을 만들어 인쇄 창을 연다. date가 없으면 날짜 칸을 비운다. d는 getFormValues() 또는 시트에서 읽은 제출 행.
         function printSubmissionSheet(d, date) {
             const year = systemSettings.academicYear || 2027;
             printDocument(`${d.name||'교사'}_${year}학년도_업무 분장희망원`, submissionSheetHtml(d, date));
@@ -768,7 +783,7 @@
             const tdl = `border:${bd};padding:${cp} 6px;text-align:left;`;
             let historyHtml = '';
             (d.history||[]).forEach(h => { historyHtml += `<tr><td style="${th}">${h.year}</td><td style="${tdl}">${esc(h.duty)||'&nbsp;'}</td></tr>`; });
-            const todayStr = date.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' });
+            const todayStr = date ? date.toLocaleDateString('ko-KR', { year:'numeric', month:'long', day:'numeric' }) : '&emsp;&emsp;&emsp;년&emsp;&emsp;월&emsp;&emsp;일';
             const or = s => esc(s) || '&nbsp;';
 
             return `<div class="sheet">
@@ -818,7 +833,7 @@
                 </div>
                 <div class="sheet-foot" style="text-align:center;margin-top:12px;font-size:12px;">
                     <p style="font-weight:bold;">${todayStr}</p>
-                    <p style="margin-top:8px;">작성자 : ${or(d.name)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (인)</p>
+                    <p style="margin-top:8px;">작성자 : ${date ? or(d.name) : '&emsp;'.repeat(8)} &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; (인)</p>
                     <p style="margin-top:10px;font-weight:bold;font-size:21px;text-align:left;">${esc(schoolLabel)}장 귀하</p>
                 </div></div>`;
         }
