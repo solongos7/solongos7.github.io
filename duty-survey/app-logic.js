@@ -882,6 +882,10 @@
             checkDuplicatePreferences();
         }
 
+        // 선생님이 부서를 직접 바꾸면 앞 부서에서 고른 업무는 버린다(새 목록 끝에 붙거나 같은 이름이 저절로 골라지지 않게).
+        function changeDeptDuty(deptId) { updateDeptTaskOptions(deptId, ''); }
+        window.changeDeptDuty = changeDeptDuty;
+
         function checkDuplicatePreferences(showPopup, changedId) {
             const groups = [
                 { ids:['rankChoice1','rankChoice2','rankChoice3'], warning:'rankDupWarn', message:'업무 희망이 중복되었습니다. 부장·담임·비담임을 각각 다르게 선택해 주세요.' },
