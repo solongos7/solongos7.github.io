@@ -218,7 +218,14 @@ window.__resources = {
 #appRoot #teacherForm label:not([for="teacherComments"]){text-align:center!important}
 #appRoot #historyInputTable thead th{text-align:center!important}
 
-#appRoot #submissionsTable thead th{text-align:center!important;white-space:nowrap;word-break:normal;overflow-wrap:normal}
+/* 세부 목록: 제목을 줄바꿈하고 칸 여백을 줄여 PC에서 표가 칸 안에 들어가게 하고, 좁은 화면에서는 보기/인쇄 열을 오른쪽에 고정한다. */
+#appRoot #submissionsTable thead th{text-align:center!important;white-space:normal;word-break:keep-all;overflow-wrap:normal}
+#appRoot #submissionsTable :is(th,td){padding-left:7px!important;padding-right:7px!important}
+#appRoot #masterTableBody td:is(:nth-child(5),:nth-child(6),:nth-child(8)){word-break:keep-all;overflow-wrap:break-word}
+#appRoot #submissionsTable tr>:nth-child(9){position:sticky;right:0;z-index:1;background:#fff}
+#appRoot #submissionsTable thead tr>:nth-child(9){background:#F2F2F7}
+@media(max-width:1099px){#appRoot #submissionsTable tr>:nth-child(9){background-image:linear-gradient(#C7C7CC,#C7C7CC);background-size:1px 100%;background-repeat:no-repeat}}
+@media(max-width:720px){#appRoot #masterTableBody td:nth-child(9)>span{flex-direction:column}}
 #appRoot #masterTableBody td:nth-child(2){white-space:nowrap;word-break:normal;overflow-wrap:normal}
 
 #appRoot #detailModalBody :is(strong,h4,th){text-align:center!important}
