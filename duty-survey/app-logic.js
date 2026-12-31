@@ -16,6 +16,8 @@
         var currentSortKey = 'order';
         var currentSortOrder = 'asc';
         var adminSessionVersion = adminSessionVersion || 0;
+        // 교감 직접 입력 중이면 {id, version, name, initial}. id 가 비어 있으면 새 입력이다.
+        var adminEntry = adminEntry || null;
 
         var DEFAULT_SUBJECTS = ["국어", "도덕", "일반사회", "지리", "역사", "물리", "화학", "생물", "지구과학", "체육", "음악", "미술", "영어", "정보", "일본어", "진로", "사서", "특수"];
         var DEFAULT_DEPT_HEADS = ["교무기획부장","교육과정부장","학생생활안전부장","진로진학부장","창의체험부장","정보과학부장","방과후학교부장","1학년부장","2학년부장","3학년부장"];
@@ -141,7 +143,7 @@
         }
 
         function syncSubmissionState() {
-            setFormEnabled(isSubmissionOpen() && !isSubmitting);
+            setFormEnabled((adminEntry || isSubmissionOpen()) && !isSubmitting);
         }
 
         function setFormEnabled(enabled) { const btn = document.getElementById('submitBtn'); if (btn) btn.disabled = !enabled; }
@@ -275,8 +277,10 @@
         // 교감용 인증 전에는 잠금 화면의 비밀번호 칸에 바로 커서를 둔다(별도 창 없음).
         function switchTab(tab) {
             const showAdmin = IS_ADMIN_PAGE && isAdminAuthenticated;
-            document.getElementById('teacherView').classList.toggle('hidden', IS_ADMIN_PAGE);
-            document.getElementById('adminView').classList.toggle('hidden', !showAdmin);
+            const showEntry = showAdmin && !!adminEntry;
+            document.documentElement.classList.toggle('admin-entry', showEntry);
+            document.getElementById('teacherView').classList.toggle('hidden', IS_ADMIN_PAGE && !showEntry);
+            document.getElementById('adminView').classList.toggle('hidden', !showAdmin || showEntry);
             document.getElementById('adminLockedView').classList.toggle('hidden', !IS_ADMIN_PAGE || showAdmin);
             if (showAdmin) renderTeacherTable();
             else if (IS_ADMIN_PAGE) document.getElementById('adminPasswordInput').focus();
@@ -348,6 +352,7 @@
         function lockAdminView() {
             adminSessionVersion++;
             clearAdminSession();
+            leaveAdminEntry();
             isAdminAuthenticated = false; adminKey = ''; teacherRows = []; currentDetailId = null;
             ['settingsModal','detailModal'].forEach(id => closeModal(id));
             ['masterTableBody','deptHeadApplicantList','homeroomApplicantGroupList','detailModalBody'].forEach(id => {
@@ -998,6 +1003,7 @@
             e.preventDefault();
             if (isSubmitting) return;
             if (!isConfigured()) { showConnBanner('error','구글 시트 연동이 설정되지 않아 제출할 수 없습니다.'); return; }
+            if (adminEntry) { await saveAdminEntry(); return; }
             if (!isSubmissionOpen()) { syncSubmissionState(); showConnBanner('warn','현재는 제출 접수 기간이 아닙니다. 교감 선생님께 문의하세요.'); return; }
             if (!validatePreferencesForSubmit() || !validateFormDates() || !validateRequiredFields(document.getElementById('teacherForm'))) return;
             const btn = document.getElementById('submitBtn'), label = document.getElementById('submitBtnLabel'), icon = document.getElementById('submitBtnIcon');
@@ -1016,6 +1022,141 @@
                 showToast(result.message);
             } catch (err) { showConnBanner('error', `제출에 실패했습니다: ${err.message} — 작성 내용은 화면에 그대로 남아 있습니다.`); showToast(`제출 실패: ${err.message}`); }
             finally { isSubmitting = false; syncSubmissionState(); if (label) label.innerText = '희망원 제출 (구글 시트 전송)'; if (icon) icon.className = 'fa-solid fa-paper-plane'; }
+        }
+
+        // ── 교감 직접 입력: 교감용 화면에서 교사용과 같은 양식으로 새로 입력하거나 기존 내역을 고친다. 제출 기간·마감과 관계없다.
+        // 불러온 뒤 다시 저장됐는지 서버가 비교하는 값(Code.gs.js submissionVersion_ 과 같은 규칙).
+        function submissionVersion(item) { return `${item.submittedAt || ''}|${item.entry || ''}`; }
+
+        // 표시용 짧은 이름: '교감 입력' / '교감 수정'. 본인 제출이면 빈 문자열.
+        function entryLabel(item) { return (String(item.entry || '').match(/^교감 (?:입력|수정)/) || [''])[0]; }
+
+        function openAdminEntry(id) {
+            if (!isAdminAuthenticated || isSubmitting) return;
+            const item = id ? teacherRows.find(t => String(t.id) === String(id)) : null;
+            if (id && !item) { showToast('수정할 제출 내역을 찾지 못했습니다. 시트에서 새로고침해 주세요.'); return; }
+            closeDetailModal();
+            adminEntry = { id: item ? String(item.id) : '', version: item ? submissionVersion(item) : '', name: item ? item.name : '' };
+            // 필수 칸이 비면 브라우저가 저장 자체를 막으므로 끄고, saveAdminEntry 에서 직접 검사한다.
+            document.getElementById('teacherForm').noValidate = true;
+            resetForm();
+            hideConnBanner();
+            setAdminEntryLabels(item);
+            if (item) {
+                fillForm(item);
+                const lost = lostFormValues(item, getFormValues());
+                if (lost.length) showConnBanner('warn', `지금 선택 목록에 없어 비워진 항목이 있습니다. 저장하면 빈칸으로 바뀌니 다시 골라 주세요.\n${lost.join('\n')}`);
+            }
+            adminEntry.initial = JSON.stringify(getFormValues());
+            syncSubmissionState();
+            switchTab('admin');
+            document.getElementById('teacherName').focus({ preventScroll: true });
+        }
+        window.openAdminEntry = openAdminEntry;
+
+        function editCurrentSubmission() { if (currentDetailId) openAdminEntry(currentDetailId); }
+
+        // 제출한 뒤 설정에서 부장·부서 이름이 바뀌면 고르기 칸에 넣을 수 없어 비워진다. 모르고 지우지 않게 알려 준다.
+        function lostFormValues(item, form) {
+            const names = { subject:'발령 (비)교과', deptHead1:'부장 1순위', deptHead2:'부장 2순위', deptHead3:'부장 3순위',
+                homeroom1:'담임 1순위', homeroom2:'담임 2순위', homeroom3:'담임 3순위',
+                deptDuty1:'행정 1순위 부서', deptDuty2:'행정 2순위 부서', deptDuty3:'행정 3순위 부서',
+                deptTask1:'행정 1순위 업무', deptTask2:'행정 2순위 업무', deptTask3:'행정 3순위 업무' };
+            return Object.keys(names).filter(key => item[key] && !form[key]).map(key => `${names[key]}: ${item[key]}`);
+        }
+
+        function setAdminEntryLabels(item) {
+            const on = !!adminEntry;
+            const text = (id, value) => { const el = document.getElementById(id); if (el) el.innerText = value; };
+            text('adminEntryTitle', item ? `${item.name} 선생님 희망원 수정` : '희망원 직접 입력');
+            text('adminEntryPasswordHelp', item
+                ? '수정용 비밀번호를 비워 두면 선생님이 정한 비밀번호가 그대로 유지됩니다. 적으면 새 비밀번호로 바뀝니다.'
+                : '수정용 비밀번호를 비워 두면 교감만 수정할 수 있고, 적어 두면 접수 기간에 선생님도 불러와 수정할 수 있습니다.');
+            text('submitBtnLabel', on ? '저장 (구글 시트)' : '희망원 제출 (구글 시트 전송)');
+            // 교감 직접 입력에서는 성명과 발령 (비)교과만 필수다.
+            document.querySelectorAll('#teacherForm span').forEach(mark => {
+                if (mark.textContent.trim() !== '*') return;
+                const control = mark.closest('label')?.control;
+                mark.classList.toggle('hidden', on && !['teacherName','teacherSubject'].includes(control?.id));
+            });
+        }
+
+        function leaveAdminEntry() {
+            if (!adminEntry) return;
+            adminEntry = null;
+            resetForm();
+            hideConnBanner();
+            document.getElementById('teacherForm').noValidate = false;
+            setAdminEntryLabels(null);
+            syncSubmissionState();
+        }
+
+        function cancelAdminEntry() {
+            if (!adminEntry || isSubmitting) return;
+            if (JSON.stringify(getFormValues()) !== adminEntry.initial && !confirm('저장하지 않은 내용은 사라집니다. 현황판으로 돌아갈까요?')) return;
+            leaveAdminEntry();
+            switchTab('admin');
+        }
+
+        // 성명·과목은 꼭 있어야 하고, 나머지는 적은 값의 형식만 본다. 첫 오류 칸으로 옮기고 false.
+        function validateAdminEntry() {
+            if (!validatePreferencesForSubmit()) return false;
+            ['transferDate','birthDate'].forEach(id => maskYMD(document.getElementById(id)));
+            for (const control of document.getElementById('teacherForm').elements) {
+                clearRequiredValidation(control);
+                const value = String(control.value || '').trim();
+                let message = '';
+                if (control.id === 'teacherName' && !value) message = '성명을 입력해 주세요.';
+                if (control.id === 'teacherSubject' && (!value || control.selectedOptions[0]?.disabled)) message = '발령 (비)교과를 목록에서 선택해 주세요.';
+                if (control.id === 'teacherPassword' && value && !/^\d{4}$/.test(value)) message = control.dataset.minMessage;
+                if (message) { control.dataset.requiredValidation = message; control.setCustomValidity(message); }
+                const v = control.validity;
+                if (v && (v.customError || v.badInput || v.rangeOverflow || v.rangeUnderflow || v.stepMismatch)) {
+                    control.focus(); control.reportValidity(); return false;
+                }
+            }
+            return true;
+        }
+
+        function emptyEntryFields() {
+            const names = { transferDate:'전입일', birthDate:'생년월일', eduCareer:'교육 경력', rankChoice1:'업무 희망 1순위', rankChoice2:'업무 희망 2순위', rankChoice3:'업무 희망 3순위',
+                homeroom1:'담임 1순위', homeroom2:'담임 2순위', homeroom3:'담임 3순위',
+                deptDuty1:'행정 1순위 부서', deptTask1:'행정 1순위 업무', deptDuty2:'행정 2순위 부서', deptTask2:'행정 2순위 업무', deptDuty3:'행정 3순위 부서', deptTask3:'행정 3순위 업무' };
+            const year = Number(systemSettings.academicYear);
+            for (let y = year - 1; y >= year - 4; y--) names[`historyDuty${y}`] = `${y}학년도 담당 업무`;
+            return Object.keys(names).filter(id => {
+                const el = document.getElementById(id);
+                // 전입 전 학년도나 업무가 없는 부서처럼 교사용에서도 필수가 아닌 칸은 세지 않는다.
+                if (!el || el.value.trim()) return false;
+                return id.startsWith('deptTask') ? !el.disabled && el.required : el.required;
+            }).map(id => names[id]);
+        }
+
+        async function saveAdminEntry() {
+            if (!isAdminAuthenticated || !validateAdminEntry()) return;
+            const empty = emptyEntryFields();
+            if (empty.length && !confirm(`비어 있는 항목이 ${empty.length}개 있습니다.\n\n${empty.join(', ')}\n\n그대로 저장할까요?`)) return;
+            calcAge(); calcServiceYears(); calcBojik();
+            const session = adminSessionVersion;
+            const icon = document.getElementById('submitBtnIcon'), label = document.getElementById('submitBtnLabel');
+            isSubmitting = true; syncSubmissionState(); if (label) label.innerText = '저장 중...'; if (icon) icon.className = 'fa-solid fa-spinner fa-spin';
+            let saved = null;
+            try {
+                saved = await apiPost('adminSubmit', { adminKey, code: submitCode(), id: adminEntry.id, version: adminEntry.version, data: getFormValues() });
+            } catch (err) {
+                const message = /알 수 없는 요청/.test(err.message) ? 'Apps Script 가 아직 이전 버전입니다. 새 버전으로 배포한 뒤 다시 저장해 주세요.' : err.message;
+                showConnBanner('error', `저장하지 못했습니다: ${message} — 작성 내용은 화면에 그대로 남아 있습니다.`);
+                showToast(`저장 실패: ${message}`);
+                window.scrollTo(0,0);
+            } finally {
+                isSubmitting = false; syncSubmissionState(); if (icon) icon.className = 'fa-solid fa-paper-plane';
+                if (label) label.innerText = '저장 (구글 시트)';
+            }
+            if (!saved || session !== adminSessionVersion) return;
+            leaveAdminEntry();
+            switchTab('admin');
+            showToast(saved.message);
+            await refreshFromSheet(true);
         }
 
         function resetForm() {
@@ -1070,7 +1211,7 @@
                 tbody.innerHTML = filtered.map((t,idx) => `
                     <tr style="border-bottom:1px solid ${T.sep};">
                         <td style="padding:10px 12px;color:${T.text3};">${idx+1}</td>
-                        <td style="padding:10px 12px;font-weight:700;color:${T.text};">${esc(t.name)}</td>
+                        <td style="padding:10px 12px;font-weight:700;color:${T.text};">${esc(t.name)}${entryLabel(t) ? `<span title="${esc(t.entry)}" style="display:block;width:fit-content;margin:3px auto 0;padding:2px 7px;border-radius:7px;background:#EDEBFF;color:#3F3DA8;font-size:10px;font-weight:700;white-space:nowrap;">${entryLabel(t)}</span>` : ''}</td>
                         <td style="padding:10px 12px;color:${T.text2};">${esc(t.subject)}</td>
                         <td style="padding:10px 12px;color:${T.text2};">${esc(t.serviceYears)||'-'}</td>
                         <td style="padding:10px 12px;color:${T.text2};font-size:11px;">${rankLabel(t)}</td>
@@ -1174,7 +1315,7 @@
                     <div><strong style="color:${T.blue};display:block;font-weight:700;margin-bottom:4px;">행정 업무 희망</strong><p style="margin:2px 0;">1순위: ${esc(item.deptDuty1)||'-'}${item.deptTask1?` / ${esc(item.deptTask1)}`:''}</p><p style="margin:2px 0;">2순위: ${esc(item.deptDuty2)||'-'}${item.deptTask2?` / ${esc(item.deptTask2)}`:''}</p><p style="margin:2px 0;">3순위: ${esc(item.deptDuty3)||'-'}${item.deptTask3?` / ${esc(item.deptTask3)}`:''}</p></div>
                 </div>
                 ${item.comments ? `<div style="background:${T.fill};padding:12px 14px;border-radius:14px;margin-top:12px;font-size:12px;"><strong style="color:${T.text};display:block;font-weight:700;">업무 분장 배정 시 고려 사항</strong><p style="margin-top:4px;white-space:pre-wrap;">${esc(item.comments)}</p></div>` : ''}
-                <div style="text-align:right;font-size:10px;color:${T.text3};margin-top:12px;">제출 일시: ${esc(item.submittedAt)} / 제출 ID: ${esc(item.id)}</div>`;
+                <div style="text-align:right;font-size:10px;color:${T.text3};margin-top:12px;">${item.entry ? `${esc(item.entry)} / ` : ''}제출 일시: ${esc(item.submittedAt)} / 제출 ID: ${esc(item.id)}</div>`;
             openModal('detailModal');
         }
         window.openDetailModal = openDetailModal;
@@ -1207,10 +1348,10 @@
 
         function exportToCSV() {
             if (teacherRows.length === 0) { showToast("다운로드할 데이터가 없습니다."); return; }
-            const headers = ["제출 일시","성명","발령 (비)교과","전입일","근속 경력","생년월일","연령","비고","교육 경력","부장 교사 경력(고등학교)","부장 교사 경력(중학교)","부장 교사 경력(합계)","순위_부장","순위_담임","순위_비담임","부장1순위","부장2순위","부장3순위","담임1순위","담임2순위","담임3순위","행정1_부서","행정1_업무","행정2_부서","행정2_업무","행정3_부서","행정3_업무","고려 사항","담당 업무이력JSON"];
+            const headers = ["제출 일시","성명","발령 (비)교과","전입일","근속 경력","생년월일","연령","비고","교육 경력","부장 교사 경력(고등학교)","부장 교사 경력(중학교)","부장 교사 경력(합계)","순위_부장","순위_담임","순위_비담임","부장1순위","부장2순위","부장3순위","담임1순위","담임2순위","담임3순위","행정1_부서","행정1_업무","행정2_부서","행정2_업무","행정3_부서","행정3_업무","고려 사항","담당 업무이력JSON","교감 입력 구분"];
             let csvContent = "\uFEFF" + headers.join(",") + "\n";
             teacherRows.forEach(t => {
-                const row = [t.submittedAt,t.name,t.subject,t.transferDate,t.serviceYears,t.birthDate,t.age,t.note,String(t.eduCareer || '').replace(/,/g, '.'),t.bojikHigh,t.bojikMiddle,t.bojikTotal,t.rankBujang,t.rankDamim,t.rankBidamim,t.deptHead1,t.deptHead2,t.deptHead3,t.homeroom1,t.homeroom2,t.homeroom3,t.deptDuty1,t.deptTask1,t.deptDuty2,t.deptTask2,t.deptDuty3,t.deptTask3,t.comments,JSON.stringify(t.history||[])].map(csvCell);
+                const row = [t.submittedAt,t.name,t.subject,t.transferDate,t.serviceYears,t.birthDate,t.age,t.note,String(t.eduCareer || '').replace(/,/g, '.'),t.bojikHigh,t.bojikMiddle,t.bojikTotal,t.rankBujang,t.rankDamim,t.rankBidamim,t.deptHead1,t.deptHead2,t.deptHead3,t.homeroom1,t.homeroom2,t.homeroom3,t.deptDuty1,t.deptTask1,t.deptDuty2,t.deptTask2,t.deptDuty3,t.deptTask3,t.comments,JSON.stringify(t.history||[]),t.entry].map(csvCell);
                 csvContent += row.join(",") + "\n";
             });
             const blob = new Blob([csvContent], { type:'text/csv;charset=utf-8;' });
