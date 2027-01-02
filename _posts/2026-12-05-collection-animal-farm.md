@@ -2,7 +2,7 @@
 layout: post
 title: "조지 오웰, 동물농장"
 date: 2026-12-05
-category: "모음집"
+category: "읽은 책"
 description: "조지 오웰의 풍자 우화 『동물농장』 줄거리와 책소개. 혁명은 성공했지만 평등은 왜 무너졌는가."
 ---
 
